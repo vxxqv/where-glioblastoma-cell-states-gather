@@ -1,13 +1,13 @@
 # Canonical feature-table contract
 
 The sole cohort-specific boundary is
-`data_processed/combined/canonical_features.parquet`. Each row represents one
+`data_processed/combined/canonical_features.tsv.gz`. Each row represents one
 cell or spot and must contain:
 
 - immutable identifiers: dataset, patient, sample, platform, and feature;
 - raw spatial coordinates (`x_coord`, `y_coord`);
 - four normalized malignant-state probabilities and `mes_dominant`;
-- six predeclared niche proxies and malignant fraction;
+- six predeclared niche proxies and an author-derived CNA malignancy score;
 - preserved source annotations using the `source_` prefix.
 
 Identifiers must come from verified source metadata. Coordinates cannot be

@@ -15,6 +15,17 @@ raw_formula_variables <- function(terms) {
   unique(unlist(strsplit(terms, ":", fixed = TRUE), use.names = FALSE))
 }
 
+estimable_terms <- function(data, terms) {
+  variables <- raw_formula_variables(terms)
+  assert_columns(data, variables, "model data")
+  variable <- vapply(variables, function(x) {
+    values <- data[[x]]
+    length(unique(values[!is.na(values)])) > 1L
+  }, logical(1))
+  names(variable) <- variables
+  terms[vapply(strsplit(terms, ":", fixed = TRUE), function(x) all(variable[x]), logical(1))]
+}
+
 fit_scaler <- function(data, columns) {
   assert_columns(data, columns, "scaling data")
   numeric <- columns[vapply(data[columns], is.numeric, logical(1))]
@@ -97,6 +108,7 @@ lopo_cv <- function(data, endpoint = "mes_dominant", feature_sets = model_featur
     train <- dplyr::filter(data, .data$patient_id != held_out)
     test <- dplyr::filter(data, .data$patient_id == held_out)
     purrr::imap_dfr(feature_sets, function(terms, model_id) {
+      terms <- estimable_terms(train, terms)
       term_features <- raw_formula_variables(terms)
       scaler <- fit_scaler(train, term_features)
       train_s <- apply_scaler(train, scaler)
@@ -107,7 +119,8 @@ lopo_cv <- function(data, endpoint = "mes_dominant", feature_sets = model_featur
         feature_key = test_s$feature_key,
         truth = as.integer(test_s[[endpoint]]),
         probability = predict_state_model(fit, test_s),
-        model_id = model_id
+        model_id = model_id,
+        fitted_terms = paste(terms, collapse = " + ")
       )
     })
   })
@@ -119,4 +132,43 @@ summarize_lopo <- function(predictions) {
     dplyr::group_by(.data$model_id, .data$patient_id) |>
     dplyr::group_modify(~ binary_metrics(.x$truth, .x$probability)) |>
     dplyr::ungroup()
+}
+
+bootstrap_lopo_comparison <- function(performance, comparator = "M1", candidate = "M4", replicates = 2000L, seed = 19082019) {
+  metrics <- c("log_loss", "brier", "auroc", "auprc")
+  assert_columns(performance, c("model_id", "patient_id", metrics), "LOPO performance")
+  wide <- performance |>
+    dplyr::filter(.data$model_id %in% c(comparator, candidate)) |>
+    dplyr::select("patient_id", "model_id", dplyr::all_of(metrics)) |>
+    tidyr::pivot_wider(names_from = "model_id", values_from = dplyr::all_of(metrics), names_sep = "__")
+  changes <- purrr::map_dfr(metrics, function(metric) {
+    comparator_values <- wide[[paste0(metric, "__", comparator)]]
+    candidate_values <- wide[[paste0(metric, "__", candidate)]]
+    improvement <- if (metric %in% c("log_loss", "brier")) comparator_values - candidate_values else candidate_values - comparator_values
+    tibble::tibble(patient_id = wide$patient_id, metric = metric, improvement = improvement)
+  })
+  withr::with_seed(seed, changes |>
+    dplyr::group_by(.data$metric) |>
+    dplyr::group_modify(function(x, ...) {
+      draws <- replicate(replicates, stats::median(sample(x$improvement, nrow(x), replace = TRUE)))
+      tibble::tibble(
+        median_improvement = stats::median(x$improvement),
+        confidence_low = stats::quantile(draws, 0.025, names = FALSE),
+        confidence_high = stats::quantile(draws, 0.975, names = FALSE),
+        improved_patients = sum(x$improvement > 0),
+        patients = nrow(x)
+      )
+    }) |>
+    dplyr::ungroup())
+}
+
+model_coefficient_table <- function(bundle) {
+  coefficients <- summary(bundle$model)$coefficients$cond
+  tibble::as_tibble(coefficients, rownames = "term") |>
+    dplyr::rename(estimate = "Estimate", standard_error = "Std. Error", z_value = "z value", p_value = "Pr(>|z|)") |>
+    dplyr::mutate(
+      odds_ratio = exp(.data$estimate),
+      confidence_low = exp(.data$estimate - 1.96 * .data$standard_error),
+      confidence_high = exp(.data$estimate + 1.96 * .data$standard_error)
+    )
 }

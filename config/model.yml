@@ -2,7 +2,7 @@ models:
   family: binomial
   engine: glmmTMB
   random_effect: "(1 | patient_id)"
-  fixed_adjustments: [dataset_id, platform, malignant_fraction]
+  fixed_adjustments: [dataset_id, platform, cna_malignancy_score]
   M0: []
   M1: [hypoxia_score]
   M2:
@@ -48,6 +48,8 @@ landscape:
   grid_max_z: 2.5
   grid_points: 61
   marginalize_over_patients: true
+  marginal_reference_per_patient: 100
+  prediction_chunk_size: 50
   support_k: 10
   support_distance_quantile: 0.99
 
@@ -61,4 +63,3 @@ counterfactual:
   require_empirical_support: true
   convergence_diagnostics: true
   require_local_spectral_radius_below_one: true
-

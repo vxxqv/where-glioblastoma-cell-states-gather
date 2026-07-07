@@ -47,7 +47,7 @@ assert_no_cross_section_edges <- function(edges, meta) {
 
 graph_lag <- function(adjacency, values) {
   if (ncol(adjacency) != length(values)) cli::cli_abort("Graph/value dimensions do not match.")
-  if (any(!is.finite(adjacency)) || any(!is.finite(values))) cli::cli_abort("Graph lags require finite inputs.")
+  if (any(!is.finite(methods::slot(adjacency, "x"))) || any(!is.finite(values))) cli::cli_abort("Graph lags require finite inputs.")
   as.numeric(adjacency %*% values)
 }
 

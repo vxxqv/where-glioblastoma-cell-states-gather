@@ -52,7 +52,6 @@ load_analysis_object <- function(path) {
     require_namespaces("zellkonverter", "Install Bioconductor package zellkonverter.")
     return(zellkonverter::readH5AD(path, use_hdf5 = TRUE))
   }
-  if (grepl("\\.parquet$", lower)) return(arrow::read_parquet(path))
   if (grepl("\\.tsv(\\.gz)?$", lower)) return(readr::read_tsv(path, show_col_types = FALSE))
   if (grepl("\\.csv(\\.gz)?$", lower)) return(readr::read_csv(path, show_col_types = FALSE))
   cli::cli_abort("Unsupported object extension for {.path {path}}. Add an explicit audited adapter.")
