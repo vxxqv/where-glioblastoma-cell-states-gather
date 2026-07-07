@@ -29,3 +29,13 @@ testthat::test_that("manifest summary keeps ready and pending counts separate", 
   testthat::expect_equal(result$ready, 1)
   testthat::expect_equal(result$pending, 1)
 })
+
+testthat::test_that("QC count proposals use robust log-scale bounds", {
+  meta <- tibble::tibble(sample_id = "s1", detected_features = 100:109, total_counts = 1000:1009, percent_mt = seq(1, 10))
+  result <- propose_qc_thresholds(meta)
+  testthat::expect_equal(result$min_features, robust_log_qc_bound(meta$detected_features, 3, -1))
+  testthat::expect_equal(result$max_counts, robust_log_qc_bound(meta$total_counts, 5, 1))
+  testthat::expect_gt(result$min_features, 0)
+  testthat::expect_identical(result$status, "proposal_requires_visual_review")
+  testthat::expect_error(apply_qc_thresholds(meta, result), "reviewed")
+})

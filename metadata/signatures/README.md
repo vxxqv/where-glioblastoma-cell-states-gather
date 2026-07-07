@@ -19,3 +19,5 @@ minimum.
 
 `niche_curated.tsv` contains the smaller secondary niche signatures. Those
 signatures are kept separate from the malignant-state outcome definitions.
+`msigdb_hallmark.tsv` freezes the human MSigDB 2026.1.Hs Hallmark hypoxia and
+glycolysis sets used for the two primary niche axes.

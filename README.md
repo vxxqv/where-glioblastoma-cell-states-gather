@@ -45,13 +45,16 @@ research data remain excluded from GitHub. The six Neftel malignant-state
 modules have been imported from the official Table S2 workbook and pass the
 frozen coverage threshold in the Greenwald feature space. UCell scoring has
 completed locally for all 25,488 spots across the 13 Greenwald sections. The
-score files and raw matrices remain excluded from GitHub. No biological result
-should be inferred before QC, niche scoring, and patient-level validation.
+approved section-level QC rules retain 23,991 spots, or 94.13%. All spots remain
+in the local score files with explicit QC flags. Six overlap-controlled niche
+axes have also been scored, with at least 98.3% gene coverage in every section.
+The score files and raw matrices remain excluded from GitHub. No biological
+result should be inferred before patient-level validation.
 
-The next practical task is to review the section-level QC proposals, score the
-predeclared niche axes, and build the canonical feature table described in
-`docs/canonical_feature_contract.md`. The analysis stops if patient identifiers,
-coordinates, signatures, or required files are missing.
+The next practical task is to assemble the canonical feature table described in
+`docs/canonical_feature_contract.md`, then begin the frozen patient-held-out
+analysis. The analysis stops if patient identifiers, coordinates, signatures,
+or required files are missing.
 
 ## Running the project
 
