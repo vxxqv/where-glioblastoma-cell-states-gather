@@ -36,22 +36,29 @@ Three kinds of evidence remain separate throughout the project:
 The mathematical definitions and reporting limits are recorded in
 `docs/model_specification.md`.
 
-## Current status
+## Completed analysis
 
-The Greenwald cohort is processed and validated locally. It contains 13
-IDH-wild-type glioblastoma sections from five patients. The approved QC rules
-retain 23,991 of 25,488 spots, and 22,944 of those spots match the authors'
-CNA-derived malignancy scores. The six Neftel malignant-state modules and six
-overlap-controlled niche axes pass their coverage and checksum checks.
+The analysis covers 126,367 quality-controlled spatial locations from 44 tissue
+sections and 21 patients. Sonpatki is the discovery cohort, Greenwald is an
+independent replication cohort, and Ren is an external test of the frozen
+Sonpatki models.
 
-The frozen leave-one-patient-out analysis has completed for models M0 through
-M4. All 25 fits passed the convergence and Hessian checks. M4 improved log loss,
-Brier score, AUROC, and AUPRC relative to M1 in every held-out patient. The
-state landscapes use equal empirical representation from each patient, and all
-33 unique counterfactual scenarios passed the numerical convergence and local
-stability requirements. These Greenwald results remain a single-cohort stage.
-The discovery and independent replication cohorts are still required before the
-paper can make a multi-cohort claim.
+The Sonpatki analysis retained 97,265 locations from 28 sections and 13
+patients. Greenwald contributed 22,944 CNA-matched locations from 13 sections
+and five patients. Ren contributed 6,158 locations from three sections and
+three patients.
+
+M4 improved log loss and Brier score over M1 in every patient. It improved
+AUROC and AUPRC in 18 of 19 patients for whom those metrics were defined.
+Seventeen of 18 programme-level spatial associations were supported after
+section-preserving permutation tests and multiplicity correction. The Ren
+myeloid-context association was the only unsupported result.
+
+The final Sonpatki model passed its convergence and Hessian checks. All 33
+registered counterfactual scenarios converged and passed the local-stability
+check, with 94.6% of evaluated locations remaining inside empirical support.
+These scenarios describe the fitted model and are not treatment-effect
+estimates.
 
 Raw data, processed matrices, fitted objects, and generated results remain
 excluded from GitHub. The repository contains the code and frozen analysis
@@ -89,11 +96,16 @@ Score the verified Greenwald sections sequentially:
 Rscript scripts/05_score_malignant_states.R
 ```
 
-Build the complete target graph after the canonical data are ready:
+Build the Greenwald target graph after its canonical data are ready:
 
 ```r
 targets::tar_make()
 ```
+
+The Sonpatki and Ren adapters, model fits, external validation, robustness
+checks, final tables, and final figures are run by the numbered scripts from
+`04a` through `16`. Each script reads the output of the preceding stage and
+stops when a registered integrity check fails.
 
 The small Python reference test checks the probability transform and spatial
 fixed-point calculation independently. It does not analyse biological data.

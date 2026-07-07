@@ -68,7 +68,19 @@ spatial_permutation_test <- function(x, y, W, section, permutations = 1000L, see
     cli::cli_abort("permutations must be at least 2.")
   }
   observed <- bivariate_moran(x, y, W)
-  null <- withr::with_seed(seed, replicate(permutations, bivariate_moran(x, permute_within_sections(y, section), W)))
+  xz <- as.numeric(scale(x))
+  yz <- as.numeric(scale(y))
+  blocks <- split(seq_along(yz), section)
+  batches <- split(seq_len(permutations), ceiling(seq_len(permutations) / 20L))
+  null <- withr::with_seed(seed, unlist(lapply(batches, function(batch) {
+    draws <- vapply(batch, function(...) {
+      out <- yz
+      for (indices in blocks) out[indices] <- sample(yz[indices], length(indices), replace = FALSE)
+      out
+    }, numeric(length(yz)))
+    draws <- matrix(draws, nrow = length(yz))
+    colSums(as.matrix(W %*% draws) * xz) / length(xz)
+  }), use.names = FALSE))
   finite_null <- null[is.finite(null)]
   null_mean <- if (length(finite_null)) mean(finite_null) else NA_real_
   null_sd <- if (length(finite_null) > 1L) stats::sd(finite_null) else NA_real_

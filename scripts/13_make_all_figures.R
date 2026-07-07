@@ -14,7 +14,7 @@ if (length(score_files)) {
   readr::write_tsv(impact, "tables/supplementary/greenwald_qc_proposal_impact.tsv")
   save_plot_bundle(
     qc$plot,
-    "figures/supplementary/FigS01_greenwald_qc_distributions",
+    "figures/supplementary/FigS02_greenwald_qc_distributions",
     9,
     10.5,
     dpi = 320,

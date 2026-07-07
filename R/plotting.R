@@ -241,6 +241,7 @@ plot_counterfactual_phase <- function(summary) {
       label_colour = dplyr::if_else(abs(.data$change) >= 0.12, "white", "#111827")
     )
   limit <- max(abs(matrix$change))
+  patient_count <- dplyr::n_distinct(summary$patient_id)
   ggplot2::ggplot(matrix, ggplot2::aes(.data$axis_x, .data$axis_y, fill = .data$change)) +
     ggplot2::geom_tile(color = "white", linewidth = 2) +
     ggplot2::geom_text(ggplot2::aes(label = .data$label, color = .data$label_colour), fontface = "bold", size = 4.2) +
@@ -249,7 +250,7 @@ plot_counterfactual_phase <- function(summary) {
     ggplot2::coord_equal() +
     ggplot2::labs(
       title = "Predicted MES shifts under one-SD niche reductions",
-      subtitle = "Diagonal cells show single-axis shifts | off-diagonal cells show paired shifts | median across five patients",
+      subtitle = paste0("Diagonal cells show single-axis shifts | off-diagonal cells show paired shifts | median across ", patient_count, " patients"),
       x = NULL,
       y = NULL,
       fill = "MES probability\nchange",
