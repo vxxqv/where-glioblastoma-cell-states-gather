@@ -1,114 +1,135 @@
 # Modelling Where Glioblastoma Cell States Gather Across Patients
 
-Glioblastoma cells do not appear in the same state everywhere. This project
-asks whether their local surroundings help predict where different tumor cell
-states gather across patients. The R-first analysis separates:
+Glioblastoma is not one uniform mass of cells. Different parts of the same
+tumour can favour different malignant cell states, and those patterns may vary
+again from one patient to the next. This project asks a direct question: can the
+local tissue environment predict where those states appear?
 
-1. observed spatial evidence;
-2. fitted predictive/statistical evidence; and
-3. non-causal model counterfactuals.
+The analysis brings together public spatial datasets from several glioblastoma
+cohorts. It scores four malignant states, measures six features of the nearby
+microenvironment, and tests whether the same relationships hold in patients
+that were not used to fit the model.
 
-No biological result is bundled or implied. Human cohort files are public but
-must be obtained from their original repositories under their own terms. The
-pipeline fails loudly when files, patient identifiers, spatial coordinates, raw
-counts, or required signature definitions are missing.
+The spatial maps are not treated as movies. They show where cell states were
+observed, not how individual cells moved between states over time. The same
+care applies to the counterfactual analysis. It describes what the fitted model
+does after a change in its inputs. It does not predict a treatment response.
 
-## Frozen scientific specification
+## The question being tested
 
-- Replication unit: patient; never a random cell/spot split.
-- Discovery: Sonpatki et al. 2026 atlas, subject to source audit.
-- Replication: Greenwald et al. 2024 and Ren et al. 2023.
-- Primary endpoint: `mes_dominant`, a predeclared MES-like dominant-state label
-  derived from continuous state scores; mixed/low-confidence locations are
-  retained and excluded only in the predeclared primary endpoint analysis.
-- Primary model: M4, a mixed-effects logistic conditional-state model with
-  local niche axes, two pre-specified interactions, and section-local spatial
-  lag terms.
-- Primary validation: leave-one-patient-out (LOPO).
-- Theory object: effective fitted state potential `U = -log(p + epsilon)`.
-- Counterfactuals: standardized covariate shifts constrained to empirical
-  support, with synchronous damped spatial fixed-point updates.
-- External test: a locked cross-cohort spatial resistance program applied to
-  matched primary/recurrent cohorts.
+The four malignant states are NPC-like, OPC-like, AC-like, and MES-like. Their
+local context is represented by hypoxia, glycolysis, ECM and
+mechanotransduction, myeloid, vascular, and invasive or neuronal transcriptional
+signals.
 
-See `docs/model_specification.md` for the equations and claim boundaries.
+Five models are compared in a fixed order. M0 contains the basic adjustments.
+M1 adds hypoxia. M2 adds the full set of local niche features. M3 adds two
+interactions chosen before fitting. M4 adds information from neighbouring
+locations. Each model is tested by leaving out one patient at a time.
 
-## Repository status
+Three kinds of evidence remain separate throughout the project:
 
-The analysis code, configuration, validation checks, and synthetic numerical
-tests are complete. The repository is intentionally **data-gated**: it cannot
-generate research results until the public cohort files and the authoritative
-Neftel et al. Table S2 signature file are placed at the paths declared in
-`metadata/data_manifest.tsv` and `metadata/signatures/README.md`.
+1. Patterns measured directly in the spatial data
+2. Relationships estimated by the fitted models
+3. Non-causal scenarios calculated from those models
 
-## Quick start
+The mathematical definitions and reporting limits are recorded in
+`docs/model_specification.md`.
 
-Requirements: R >= 4.4, Quarto, and a platform capable of installing
-Bioconductor packages. Large datasets should be processed on a workstation or
-HPC node with at least 64 GB RAM; 128 GB is preferable for combined atlases.
+## Current status
+
+The modelling code, fixed-point calculations, configuration files, and software
+tests are present. The public research datasets are not stored in this
+repository. No biological result should be inferred from the code alone.
+
+The next practical task is to download the declared cohorts, inspect their exact
+file structures, and build the canonical feature table described in
+`docs/canonical_feature_contract.md`. The analysis stops if patient identifiers,
+coordinates, signatures, or required files are missing.
+
+## Running the project
+
+The project requires R 4.4 or newer and Quarto. Combined spatial atlases should
+be processed on a workstation or computing cluster with enough memory for the
+selected cohorts.
+
+Prepare the R environment:
 
 ```r
 source("scripts/bootstrap_renv.R")
-renv::restore()
-targets::tar_make(names = c(source_audit, manifest_validation))
-targets::tar_make()
 ```
 
-Run tests:
+Check the source records and freeze the analysis settings:
+
+```r
+targets::tar_make(
+  names = c(data_manifest, manifest_validation, frozen_analysis_specification)
+)
+```
+
+Run the R tests before the full analysis:
 
 ```r
 testthat::test_dir("tests/testthat")
 ```
 
-Render reports after the required targets exist:
+Build the complete target graph after the canonical data are ready:
 
-```sh
-quarto render reports/data_audit.qmd
-quarto render reports/main_analysis.qmd
-quarto render reports/robustness_report.qmd
-quarto render reports/reproducibility_report.qmd
+```r
+targets::tar_make()
 ```
 
-The optional Python numerical reference has no role in biological analysis. It
-independently tests probability transforms and the fixed-point engine:
+The small Python reference test checks the probability transform and spatial
+fixed-point calculation independently. It does not analyse biological data.
 
 ```sh
 python -m unittest discover -s tests_py -v
 ```
 
-## Data placement
+Render the reports after their required targets have completed:
+
+```sh
+quarto render reports/data_audit.qmd
+quarto render reports/qc_report.qmd
+quarto render reports/main_analysis.qmd
+quarto render reports/robustness_report.qmd
+quarto render reports/reproducibility_report.qmd
+```
+
+## Adding the public data
 
 1. Review `metadata/data_manifest.tsv`.
-2. Download only from the declared accession/DOI pages.
-3. Keep downloads immutable under `data_raw/<dataset_id>/`.
-4. Record the actual filename, checksum, retrieval date, and access note in the
-   manifest.
-5. Add one row per section/sample to `metadata/sample_manifest.tsv`.
-6. Add the authoritative state signatures as described in
+2. Download each cohort from its declared accession or DOI page.
+3. Keep the original downloads unchanged under `data_raw/<dataset_id>/`.
+4. Record the filename, retrieval date, checksum, and access note.
+5. Add one verified row per sample or section to
+   `metadata/sample_manifest.tsv`.
+6. Add the authoritative malignant-state signature file described in
    `metadata/signatures/README.md`.
-7. Run `Rscript scripts/00_check_sources.R --local-only` before any analysis.
+7. Run `Rscript scripts/00_check_sources.R --local-only`.
 
-## Pipeline map
+The repository never guesses missing patient IDs or spatial coordinates. A new
+source adapter is written only after the downloaded object has been inspected.
 
-`_targets.R` implements the declared order:
+## Outputs
 
-source audit -> metadata -> reference/QC -> spatial cohorts -> state scores ->
-niche scores -> spatial statistics -> M0-M4 LOPO models -> fitted landscape ->
-counterfactuals -> recurrence validation -> robustness -> figures/tables.
+Figures are exported as PDF, SVG, PNG, and 500 dpi TIFF files. Each figure is
+paired with its plotted data and a provenance record. Model tables, diagnostic
+files, reports, and intermediate objects are generated through the target graph.
 
-Every figure target also writes its plotted data and a provenance sidecar. Raw
-data, processed matrices, fitted models, and generated results are ignored by
-Git unless a small synthetic fixture is explicitly whitelisted.
+Raw data, processed matrices, fitted models, and generated results are excluded
+from Git by default. The empty output folders are retained with `.gitkeep`
+files so the intended structure remains visible.
 
-## Journal alignment
+## Journal and authorship
 
-The intended journal is the *Journal of Theoretical Biology*. The repository
-therefore centers a biological theory that can be rejected by held-out data,
-not a generic bioinformatics reanalysis. `journal/JTB_requirements.md` records
-the current submission constraints used for the later manuscript stage.
+The planned journal is the *Journal of Theoretical Biology*.
 
-## License and citation
+Vivaan Patni
 
-Code is released under the MIT License. Dataset licenses remain with their
-original providers. Update the author placeholders in `CITATION.cff` and
-`.zenodo.json` before creating a DOI-backed release.
+Independent Researcher, Dubai, United Arab Emirates
+
+vivaanpatni2010@gmail.com
+
+The code is released under the MIT License. Dataset rights remain with the
+original providers.

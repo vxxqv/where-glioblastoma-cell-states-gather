@@ -1,6 +1,6 @@
 project:
   id: spatial_state_landscape_gbm
-  version: 0.1.3
+  version: "1.0"
   seed: 19082019
   organism: Homo sapiens
   genome_build: GRCh38

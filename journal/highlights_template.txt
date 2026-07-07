@@ -1,4 +1,0 @@
-REPLACE AFTER RESULTS ARE FROZEN.
-
-Rules: 3-5 bullets; each bullet <= 85 characters including spaces.
-

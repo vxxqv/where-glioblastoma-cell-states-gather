@@ -17,13 +17,21 @@ collapse_duplicate_genes <- function(counts, symbols, method = c("sum", "max_mea
   method <- match.arg(method)
   if (length(symbols) != nrow(counts)) cli::cli_abort("symbols must match count-matrix rows.")
   if (any(is.na(symbols) | symbols == "")) cli::cli_abort("Mapped symbols contain missing values.")
-  groups <- split(seq_along(symbols), symbols)
+  symbol_levels <- unique(symbols)
+  groups <- split(seq_along(symbols), factor(symbols, levels = symbol_levels))
   if (method == "sum") {
-    out <- do.call(rbind, lapply(groups, function(i) Matrix::colSums(counts[i, , drop = FALSE])))
+    group_index <- match(symbols, symbol_levels)
+    aggregator <- Matrix::sparseMatrix(
+      i = group_index,
+      j = seq_along(group_index),
+      x = 1,
+      dims = c(length(symbol_levels), length(symbols))
+    )
+    out <- aggregator %*% counts
   } else {
     keep <- vapply(groups, function(i) i[which.max(Matrix::rowMeans(counts[i, , drop = FALSE]))], integer(1))
     out <- counts[keep, , drop = FALSE]
   }
-  rownames(out) <- names(groups)
+  rownames(out) <- symbol_levels
   out
 }

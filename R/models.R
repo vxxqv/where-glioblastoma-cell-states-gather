@@ -57,6 +57,10 @@ predict_state_model <- function(model, newdata) {
 
 binary_metrics <- function(truth, probability, eps = 1e-8) {
   truth <- as.integer(truth)
+  probability <- as.numeric(probability)
+  if (length(truth) != length(probability) || !length(truth)) cli::cli_abort("Truth and probability vectors must have the same positive length.")
+  if (any(!is.finite(probability)) || any(probability < 0 | probability > 1)) cli::cli_abort("Probabilities must be finite and lie in [0,1].")
+  if (!is.finite(eps) || eps <= 0 || eps >= 0.5) cli::cli_abort("eps must lie in (0,0.5).")
   p <- pmin(1 - eps, pmax(eps, probability))
   if (!all(truth %in% 0:1)) cli::cli_abort("Binary truth must contain only 0 and 1.")
   two_classes <- length(unique(truth)) == 2L

@@ -8,4 +8,5 @@ testthat::test_that("state probabilities are finite, normalized, and row-order i
   testthat::expect_true(all(is.finite(as.matrix(a[pcols]))))
   testthat::expect_equal(rowSums(a[pcols]), rep(1, nrow(a)), tolerance = 1e-12)
   testthat::expect_true(all(state_entropy(a[pcols]) >= 0 & state_entropy(a[pcols]) <= 1))
+  testthat::expect_error(state_scores_to_probabilities(scores, margin = -0.1), "margin")
 })

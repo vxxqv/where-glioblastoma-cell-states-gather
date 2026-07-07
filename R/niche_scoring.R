@@ -33,8 +33,10 @@ standardize_niche_scores <- function(meta, columns, group = "dataset_id") {
 }
 
 clr_transform <- function(composition, pseudocount = 1e-6) {
-  x <- as.matrix(composition) + pseudocount
-  if (any(x <= 0)) cli::cli_abort("CLR inputs must be non-negative before pseudocount.")
+  if (!is.finite(pseudocount) || pseudocount <= 0) cli::cli_abort("pseudocount must be positive.")
+  x <- as.matrix(composition)
+  if (any(!is.finite(x)) || any(x < 0)) cli::cli_abort("CLR inputs must be finite and non-negative.")
+  x <- x + pseudocount
   logx <- log(x)
   sweep(logx, 1L, rowMeans(logx), "-")
 }
