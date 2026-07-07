@@ -1,21 +1,21 @@
-# Required malignant-state signature input
+# Malignant-state signatures
 
-Before a research run, obtain **Table S2 (Glioblastoma meta-module gene
-lists)** from Neftel et al. (2019), DOI `10.1016/j.cell.2019.06.024`, through
-the article's official PMC/publisher supplementary-material page.
+The malignant-state gene sets come from Table S2 of Neftel et al. (2019),
+DOI `10.1016/j.cell.2019.06.024`.
 
-Convert the six module columns to a long, tab-separated file named
-`neftel2019_table_s2.tsv` with exactly these columns:
+`neftel2019_table_s2.tsv` contains the six modules used in this project: AC,
+OPC, NPC1, NPC2, MES1, and MES2. Gene symbols and their order were read
+directly from the official supplementary workbook. The source workbook is not
+stored in Git because it remains part of the published article supplement.
 
-```text
-module  gene_symbol  source_doi  source_table
-```
+`source_signature_checksums.tsv` records the workbook filename, SHA256
+checksum, file size, DOI, table name, and official source page. These fields
+allow the import to be checked without redistributing the workbook.
 
-Allowed modules are `AC`, `OPC`, `NPC1`, `NPC2`, `MES1`, and `MES2`. Preserve
-the source symbols exactly; gene harmonization occurs later and is audited.
-Record the downloaded file checksum in `source_signature_checksums.tsv`.
+The final import contains 289 module and gene pairs. AC contains 39 genes. Each
+of the other five modules contains 50 genes. No pair is duplicated. Coverage in
+the first Greenwald section ranges from 94.0% to 98.0%, above the frozen 60%
+minimum.
 
-The repository intentionally does not ship a retyped or guessed gene list.
-The pipeline stops if the authoritative table is absent, malformed, duplicated,
-or has inadequate gene coverage.
-
+`niche_curated.tsv` contains the smaller secondary niche signatures. Those
+signatures are kept separate from the malignant-state outcome definitions.

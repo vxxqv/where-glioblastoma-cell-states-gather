@@ -41,13 +41,15 @@ The mathematical definitions and reporting limits are recorded in
 The modelling code, fixed-point calculations, configuration files, and software
 tests are present. The processed GSE237183 archive has been verified locally,
 and its 13 IDH-wild-type glioblastoma sections pass the sparse source audit. Raw
-research data remain excluded from GitHub. No biological result should be
-inferred from source validation alone.
+research data remain excluded from GitHub. The six Neftel malignant-state
+modules have been imported from the official Table S2 workbook and pass the
+frozen coverage threshold in the Greenwald feature space. No biological result
+should be inferred from source validation alone.
 
-The next practical task is to add the authoritative Neftel Table S2 signature
-file, score the first cohort, and build the canonical feature table described in
-`docs/canonical_feature_contract.md`. The analysis stops if patient identifiers,
-coordinates, signatures, or required files are missing.
+The next practical task is to score the first cohort and build the canonical
+feature table described in `docs/canonical_feature_contract.md`. The analysis
+stops if patient identifiers, coordinates, signatures, or required files are
+missing.
 
 ## Running the project
 
