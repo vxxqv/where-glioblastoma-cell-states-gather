@@ -1,8 +1,10 @@
-source("R/utilities.R"); source("R/io.R"); source("R/models.R"); source("R/pipeline.R")
-x <- read_canonical_features()
-summary <- x |>
-  dplyr::group_by(.data$dataset_id, .data$patient_id, .data$sample_id, .data$platform) |>
-  dplyr::summarise(locations = dplyr::n(), .groups = "drop")
-dir.create("tables/supplementary", recursive = TRUE, showWarnings = FALSE)
-readr::write_tsv(summary, "tables/supplementary/canonical_feature_counts.tsv")
-message("Canonical spatial feature table validated across ", dplyr::n_distinct(x$dataset_id), " datasets.")
+invisible(lapply(c("R/utilities.R", "R/io.R", "R/greenwald_adapter.R"), source))
+samples <- read_sample_manifest()
+args <- commandArgs(trailingOnly = TRUE)
+requested <- sub("^--sample=", "", args[grepl("^--sample=", args)])
+if (length(requested)) samples <- dplyr::filter(samples, .data$sample_id %in% requested)
+audit <- audit_greenwald_visium_samples(samples)
+dir.create("logs", showWarnings = FALSE)
+readr::write_tsv(audit, "logs/greenwald_source_audit.tsv")
+print(audit, n = Inf)
+message("Validated Greenwald samples sequentially without retaining count matrices in memory.")

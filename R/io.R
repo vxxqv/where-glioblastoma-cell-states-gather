@@ -29,7 +29,8 @@ validate_data_manifest <- function(manifest, require_local = FALSE) {
   }
   ready <- manifest$status == "ready"
   if (any(ready)) {
-    assert_no_missing(manifest[ready, ], c("patient_id", "sample_id", "expected_filename", "sha256"), "ready manifest rows")
+    assert_no_missing(manifest[ready, ], c("local_raw_path", "expected_filename", "sha256"), "ready manifest rows")
+    if (any(!grepl("^[0-9a-fA-F]{64}$", manifest$sha256[ready]))) cli::cli_abort("Ready manifest checksums must be 64 hexadecimal characters.")
     paths <- file.path(manifest$local_raw_path[ready], manifest$expected_filename[ready])
     missing <- paths[!file.exists(paths)]
     if (length(missing)) cli::cli_abort("Files marked ready are missing: {paste(missing, collapse=', ')}")
@@ -38,7 +39,9 @@ validate_data_manifest <- function(manifest, require_local = FALSE) {
     if (any(observed != expected)) cli::cli_abort("Checksum mismatch for one or more ready files.")
   }
   if (require_local && !any(ready)) cli::cli_abort("No source is marked ready. Complete the data manifest first.")
-  tibble::tibble(rows = nrow(manifest), ready = sum(ready), pending = sum(!ready))
+  ready_count <- sum(ready)
+  pending_count <- sum(!ready)
+  tibble::tibble(rows = nrow(manifest), ready = ready_count, pending = pending_count)
 }
 
 load_analysis_object <- function(path) {
@@ -78,4 +81,3 @@ save_checkpoint <- function(object, path) {
   saveRDS(object, path, compress = "xz")
   sha256_file(path)
 }
-
