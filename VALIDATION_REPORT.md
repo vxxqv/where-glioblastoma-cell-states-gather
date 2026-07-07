@@ -13,10 +13,10 @@ Validation date: 12 August 2026
 - Git whitespace check: passed.
 - Source manifest: present; no dataset is falsely marked downloaded or ready.
 - Biological results: not generated.
-- Native R test suite: not executed in the build environment because `Rscript`
-  is not installed.
-- Quarto rendering: not executed in the build environment because Quarto is not
-  installed.
+- Native R test suite: passed under R 4.6.1.
+- Local source audit: passed without downloading data.
+- Quarto 1.10.18: installed on the analysis workstation; manuscript rendering
+  is deferred until biological results exist.
 
-The R and Quarto checks must be run on the analysis workstation before creating
-the final `renv.lock` or DOI-backed `v1.0` release.
+The full scientific dependency set, data processing, manuscript rendering, and
+DOI-backed `v1.0` release remain pending.

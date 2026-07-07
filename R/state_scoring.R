@@ -49,7 +49,7 @@ state_scores_to_probabilities <- function(state_scores, margin = 0.05, temperatu
   ord <- t(apply(probs, 1L, order, decreasing = TRUE))
   top <- states[ord[, 1L]]
   confidence <- probs[cbind(seq_len(nrow(probs)), ord[, 1L])] - probs[cbind(seq_len(nrow(probs)), ord[, 2L])]
-  cbind(
+  dplyr::bind_cols(
     tibble::as_tibble(probs),
     tibble::tibble(state_label = top, state_confidence = confidence, mixed_state = confidence < margin, mes_dominant = top == "MES" & confidence >= margin)
   )
