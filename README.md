@@ -43,13 +43,15 @@ tests are present. The processed GSE237183 archive has been verified locally,
 and its 13 IDH-wild-type glioblastoma sections pass the sparse source audit. Raw
 research data remain excluded from GitHub. The six Neftel malignant-state
 modules have been imported from the official Table S2 workbook and pass the
-frozen coverage threshold in the Greenwald feature space. No biological result
-should be inferred from source validation alone.
+frozen coverage threshold in the Greenwald feature space. UCell scoring has
+completed locally for all 25,488 spots across the 13 Greenwald sections. The
+score files and raw matrices remain excluded from GitHub. No biological result
+should be inferred before QC, niche scoring, and patient-level validation.
 
-The next practical task is to score the first cohort and build the canonical
-feature table described in `docs/canonical_feature_contract.md`. The analysis
-stops if patient identifiers, coordinates, signatures, or required files are
-missing.
+The next practical task is to review the section-level QC proposals, score the
+predeclared niche axes, and build the canonical feature table described in
+`docs/canonical_feature_contract.md`. The analysis stops if patient identifiers,
+coordinates, signatures, or required files are missing.
 
 ## Running the project
 
@@ -75,6 +77,12 @@ Run the R tests before the full analysis:
 
 ```r
 testthat::test_dir("tests/testthat")
+```
+
+Score the verified Greenwald sections sequentially:
+
+```sh
+Rscript scripts/05_score_malignant_states.R
 ```
 
 Build the complete target graph after the canonical data are ready:

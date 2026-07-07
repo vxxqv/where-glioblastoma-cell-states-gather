@@ -10,6 +10,27 @@ read_gzip_text <- function(path) {
   paste(readLines(connection, warn = FALSE), collapse = "\n")
 }
 
+collapse_greenwald_gene_symbols <- function(counts, genes) {
+  assert_columns(genes, c("gene_id", "gene_symbol", "feature_type"), "Greenwald features")
+  if (nrow(counts) != nrow(genes)) cli::cli_abort("Greenwald counts and feature rows disagree.")
+  symbols <- trimws(genes$gene_symbol)
+  if (any(is.na(symbols) | symbols == "")) cli::cli_abort("Greenwald gene symbols cannot be missing.")
+  unique_symbols <- unique(symbols)
+  if (length(unique_symbols) == length(symbols)) {
+    rownames(counts) <- symbols
+    return(methods::as(counts, "CsparseMatrix"))
+  }
+  map <- Matrix::sparseMatrix(
+    i = match(symbols, unique_symbols),
+    j = seq_along(symbols),
+    x = 1,
+    dims = c(length(unique_symbols), length(symbols)),
+    dimnames = list(unique_symbols, genes$gene_id)
+  )
+  collapsed <- map %*% counts
+  methods::as(collapsed, "CsparseMatrix")
+}
+
 read_greenwald_visium_sample <- function(sample_row, spot_diameter_um = 55) {
   if (nrow(sample_row) != 1L) cli::cli_abort("Exactly one sample-manifest row is required.")
   assert_no_missing(
@@ -127,4 +148,25 @@ audit_greenwald_visium_samples <- function(samples, spot_diameter_um = 55) {
     gc(FALSE)
     summary
   })
+}
+
+score_greenwald_visium_sample <- function(object, signatures, minimum_coverage = 0.60) {
+  counts <- collapse_greenwald_gene_symbols(object$counts, object$genes)
+  scored <- score_ucell_matrix(counts, signatures, minimum_coverage = minimum_coverage)
+  if (!identical(rownames(scored$scores), object$metadata$feature_id)) cli::cli_abort("Greenwald score rows do not match spatial metadata.")
+  modules <- tibble::as_tibble(scored$scores) |>
+    dplyr::rename(
+      ac_module_score = AC,
+      opc_module_score = OPC,
+      npc1_module_score = NPC1,
+      npc2_module_score = NPC2,
+      mes1_module_score = MES1,
+      mes2_module_score = MES2
+    )
+  collapsed <- collapse_state_modules(tibble::as_tibble(scored$scores)) |>
+    dplyr::rename(npc_score = NPC, opc_score = OPC, ac_score = AC, mes_score = MES)
+  probabilities <- state_scores_to_probabilities(dplyr::rename(collapsed, NPC = npc_score, OPC = opc_score, AC = ac_score, MES = mes_score))
+  output <- dplyr::bind_cols(object$metadata, modules, collapsed, probabilities)
+  output$state_entropy <- state_entropy(dplyr::select(output, dplyr::ends_with("_probability")))
+  list(scores = output, coverage = scored$coverage)
 }

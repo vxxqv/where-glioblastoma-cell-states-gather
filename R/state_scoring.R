@@ -17,13 +17,37 @@ signature_coverage <- function(signatures, available_genes) {
   })
 }
 
-score_ucell <- function(sce, signatures, assay = "logcounts", name_suffix = "_UCell") {
-  require_namespaces(c("UCell", "SingleCellExperiment"), "UCell is the frozen primary scoring method.")
-  coverage <- signature_coverage(signatures, rownames(sce))
-  if (any(coverage$coverage < 0.60)) cli::cli_abort("State signature coverage below 60%: {paste(coverage$signature[coverage$coverage < 0.60], collapse=', ')}")
-  scored <- UCell::ScoreSignatures_UCell(sce, features = signatures, assay = assay, name = name_suffix)
-  attr(scored, "signature_coverage") <- coverage
-  scored
+score_ucell_matrix <- function(matrix, signatures, minimum_coverage = 0.60, max_rank = 1500, name_suffix = "_UCell") {
+  require_namespaces(c("UCell", "BiocParallel"), "UCell is the frozen primary scoring method.")
+  if (is.null(rownames(matrix)) || anyDuplicated(rownames(matrix))) cli::cli_abort("UCell input requires unique gene symbols as row names.")
+  if (is.null(colnames(matrix)) || anyDuplicated(colnames(matrix))) cli::cli_abort("UCell input requires unique feature identifiers as column names.")
+  coverage <- signature_coverage(signatures, rownames(matrix))
+  if (any(coverage$coverage < minimum_coverage)) cli::cli_abort("State signature coverage below {minimum_coverage * 100}%: {paste(coverage$signature[coverage$coverage < minimum_coverage], collapse=', ')}")
+  scores <- UCell::ScoreSignatures_UCell(
+    matrix,
+    features = signatures,
+    maxRank = max_rank,
+    name = name_suffix,
+    missing_genes = "impute",
+    BPPARAM = BiocParallel::SerialParam(),
+    ncores = 1,
+    force.gc = TRUE
+  )
+  expected <- paste0(names(signatures), name_suffix)
+  if (!identical(colnames(scores), expected)) cli::cli_abort("UCell returned unexpected signature columns.")
+  colnames(scores) <- names(signatures)
+  if (!identical(rownames(scores), colnames(matrix))) cli::cli_abort("UCell returned scores in an unexpected row order.")
+  if (any(!is.finite(scores)) || any(scores < 0) || any(scores > 1)) cli::cli_abort("UCell scores must be finite and lie in [0,1].")
+  list(scores = scores, coverage = coverage)
+}
+
+score_ucell <- function(sce, signatures, assay = "counts", name_suffix = "_UCell") {
+  require_namespaces(c("SingleCellExperiment", "SummarizedExperiment"), "A SingleCellExperiment is required for this scoring interface.")
+  if (!assay %in% SummarizedExperiment::assayNames(sce)) cli::cli_abort("Requested UCell assay is missing: {assay}")
+  result <- score_ucell_matrix(SummarizedExperiment::assay(sce, assay), signatures, name_suffix = name_suffix)
+  for (column in colnames(result$scores)) SummarizedExperiment::colData(sce)[[column]] <- result$scores[, column]
+  attr(sce, "signature_coverage") <- result$coverage
+  sce
 }
 
 collapse_state_modules <- function(module_scores) {
