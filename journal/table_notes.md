@@ -6,7 +6,7 @@ Cohort composition and analytical role. Location counts refer to quality-control
 
 ## Table 2
 
-Spatial association between MES-like state probability and six local programmes. Observed values are bivariate Moran statistics. Null means and standard deviations come from 1,000 permutations within tissue section. Adjusted P values use the Benjamini-Hochberg procedure within cohort.
+Spatial association between MES-like state probability and six local programmes. Observed values are bivariate Moran statistics. Null means and standard deviations come from 1,000 permutations within tissue section. Raw absolute-magnitude P values compare the absolute observed statistic with the absolute raw permutation distribution. Adjusted P values use the Benjamini-Hochberg procedure within cohort.
 
 ## Table 3
 

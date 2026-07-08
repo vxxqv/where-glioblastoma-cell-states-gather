@@ -17,7 +17,12 @@ fig02 <- ggplot2::ggplot(spatial, ggplot2::aes(y = .data$programme)) +
   ggplot2::geom_vline(xintercept = 0, colour = "#D5DBE4", linewidth = 0.45) +
   ggplot2::facet_wrap(~cohort, nrow = 1) +
   ggplot2::scale_fill_manual(values = cohort_colours, guide = "none") +
-  ggplot2::scale_shape_manual(values = c("Permutation supported" = 21, "Not supported" = 24)) +
+  ggplot2::scale_shape_manual(
+    values = c("Permutation supported" = 21, "Not supported" = 24),
+    guide = ggplot2::guide_legend(
+      override.aes = list(fill = c("#3478A8", "white"), colour = c("white", "#172033"), size = 3.6)
+    )
+  ) +
   ggplot2::labs(
     title = "Spatial programme associations recur across independent cohorts",
     subtitle = "Filled symbols show observed bivariate Moran statistics | open circles show section-preserving permutation means | 1,000 permutations per programme",
