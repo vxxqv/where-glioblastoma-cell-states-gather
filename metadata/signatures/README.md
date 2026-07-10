@@ -21,3 +21,5 @@ minimum.
 signatures are kept separate from the malignant-state outcome definitions.
 `msigdb_hallmark.tsv` freezes the human MSigDB 2026.1.Hs Hallmark hypoxia and
 glycolysis sets used for the two primary niche axes.
+
+`string_functional_validation.tsv` records a compact external coherence check for predefined invasive-neuronal and mechano-ECM subsets. It supports interpretation of the gene sets, not their association with state occupancy.

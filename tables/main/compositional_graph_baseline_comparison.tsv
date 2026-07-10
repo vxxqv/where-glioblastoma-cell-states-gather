@@ -1,0 +1,4 @@
+comparison	metric	positive_favours_recursive	mean_difference	ci_low	ci_high	patients_improved	patients_total	sign_test_p
+recursive_minus_tuned_one_step	soft_cross_entropy	True	0.0006623204048573041	-0.0005936790319222447	0.001970931655774409	9	13	0.1334228515625
+recursive_minus_tuned_one_step	multiclass_brier	True	0.0006262008826210866	-0.00027843126676099355	0.0017551458888184115	8	13	0.29052734375
+recursive_minus_tuned_one_step	jensen_shannon	True	3.096039919807285e-05	-0.00028891160703667395	0.0003587242315885887	8	13	0.29052734375
