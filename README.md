@@ -2,7 +2,7 @@
 
 Glioblastoma is not one uniform mass of cells. Different parts of the same
 tumour can favour different malignant cell states, and those patterns may vary
-again from one patient to the next. This project asks a direct question: can the
+again from one patient to the next. This project asks a question on whether the
 local tissue environment predict where those states appear?
 
 The analysis brings together public spatial datasets from several glioblastoma
