@@ -1,0 +1,7 @@
+invisible(lapply(sort(list.files("R", pattern = "[.]R$", full.names = TRUE)), source))
+x <- read_canonical_features() |> build_model_graph_features()
+sets <- model_feature_sets()
+ablations <- c(sets, purrr::imap(sets$M4[sets$M4 %in% read_yaml_config("config/model.yml")$models$M2], function(drop, name) setdiff(sets$M4, drop)))
+names(ablations) <- c(names(sets), paste0("M4_without_", read_yaml_config("config/model.yml")$models$M2))
+pred <- lopo_cv(x$features, feature_sets = ablations)
+atomic_write_tsv(summarize_lopo(pred), "tables/supplementary/axis_ablation_performance.tsv")

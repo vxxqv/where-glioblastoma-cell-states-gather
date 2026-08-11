@@ -1,0 +1,21 @@
+---
+title: "Reproducibility record"
+format: html
+execute:
+  echo: true
+  warning: false
+---
+
+```{r}
+source("R/utilities.R"); source("R/pipeline.R")
+freeze_analysis_specification()
+```
+
+```{r}
+targets::tar_meta(fields = c(name, seconds, warnings, error))
+```
+
+```{r}
+Sys.info()
+sessionInfo()
+```

@@ -1,0 +1,39 @@
+project:
+  id: spatial_state_landscape_gbm
+  version: 0.1.3
+  seed: 19082019
+  organism: Homo sapiens
+  genome_build: GRCh38
+  disease: adult IDH-wildtype glioblastoma
+
+evidence_classes:
+  observed: "Observed/descriptive spatial evidence"
+  fitted: "Fitted predictive/statistical evidence"
+  counterfactual: "Model-based non-causal scenarios"
+
+design:
+  replication_unit: patient_id
+  section_unit: sample_id
+  minimum_spatial_cohorts: 2
+  discovery_dataset: sonpatki_2026
+  replication_datasets: [greenwald_2024, ren_2023]
+  primary_validation: leave_one_patient_out
+  secondary_validation: leave_one_dataset_out
+  external_validation_locked: true
+
+endpoint:
+  primary: mes_dominant
+  state_scores_continuous: true
+  state_probability_transform: row_centered_softmax_temperature_0.1
+  mixed_state_margin: 0.05
+  primary_mixed_state_policy: exclude
+  sensitivity_mixed_state_policy: include
+  model_scaling: training_fold_only
+
+provenance:
+  immutable_raw: true
+  hash_algorithm: sha256
+  require_source_url: true
+  require_retrieval_date: true
+  require_patient_id: true
+  require_spatial_coordinates: true

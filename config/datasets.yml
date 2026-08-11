@@ -1,0 +1,45 @@
+datasets:
+  sonpatki_2026:
+    platforms: [Xenium, Visium, scRNA-seq, CITE-seq]
+    role: discovery
+    required: true
+    object_paths: []
+  greenwald_2024:
+    platforms: [spatial_transcriptomics, spatial_proteomics]
+    role: replication
+    required: true
+    object_paths: []
+  ren_2023:
+    platforms: [Visium, scRNA-seq]
+    role: replication
+    required: true
+    object_paths: []
+  ravi_visium:
+    platforms: [Visium]
+    role: sensitivity
+    required: false
+    object_paths: []
+  recurrence_matched:
+    platforms: [bulk_RNA, spatial, proteomics]
+    role: external_validation
+    required: false
+    object_paths: []
+
+canonical_columns:
+  required:
+    - dataset_id
+    - patient_id
+    - sample_id
+    - platform
+    - feature_id
+    - x_coord
+    - y_coord
+  optional:
+    - source_region_annotation
+    - source_cell_type
+    - source_malignancy
+    - malignant_fraction
+    - total_counts
+    - detected_features
+    - percent_mt
+

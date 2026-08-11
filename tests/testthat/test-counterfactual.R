@@ -1,0 +1,25 @@
+testthat::test_that("counterfactual shifts are selective and non-mutating", {
+  x <- tibble::tibble(a = c(0, 1), b = c(2, 3))
+  original <- x
+  shifted <- apply_standardized_shifts(x, c(a = -0.5))
+  testthat::expect_identical(x, original)
+  testthat::expect_equal(shifted$a, x$a - 0.5)
+  testthat::expect_identical(shifted$b, x$b)
+  testthat::expect_error(apply_standardized_shifts(x, c(missing = 1)), "Unknown")
+})
+
+testthat::test_that("fixed-point update converges on a row-normalized fixture", {
+  W <- Matrix::Matrix(matrix(c(0, 1, 1, 0), 2, 2), sparse = TRUE)
+  fit <- fixed_point_binary(c(-0.2, 0.2), 0.8, W, damping = 0.5)
+  testthat::expect_true(fit$converged)
+  testthat::expect_true(fit$locally_stable)
+  testthat::expect_true(all(fit$probability > 0 & fit$probability < 1))
+})
+
+testthat::test_that("landscape support masks distant points", {
+  train <- tibble::tibble(x = seq(-1, 1, length.out = 30), y = seq(-1, 1, length.out = 30))
+  grid <- tibble::tibble(x = c(0, 20), y = c(0, 20))
+  result <- mask_grid_support(grid, train, c("x", "y"), k = 3)
+  testthat::expect_true(result$in_support[1])
+  testthat::expect_false(result$in_support[2])
+})

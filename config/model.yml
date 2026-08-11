@@ -1,0 +1,64 @@
+models:
+  family: binomial
+  engine: glmmTMB
+  random_effect: "(1 | patient_id)"
+  fixed_adjustments: [dataset_id, platform, malignant_fraction]
+  M0: []
+  M1: [hypoxia_score]
+  M2:
+    - hypoxia_score
+    - glycolysis_score
+    - mechano_score
+    - myeloid_score
+    - vascular_score
+    - invasive_neuronal_score
+  M3_interactions:
+    - [hypoxia_score, mechano_score]
+    - [glycolysis_score, myeloid_score]
+  M4_neighborhood:
+    - lag_mes_probability
+    - lag_myeloid_score
+
+validation:
+  folds: patient_id
+  metrics: [log_loss, brier, calibration_intercept, calibration_slope, auroc, auprc]
+  primary_comparison: M4_minus_M1
+  bootstrap:
+    unit: patient_id
+    replicates_development: 100
+    replicates_final: 2000
+
+spatial_graph:
+  primary: knn
+  k: 6
+  sensitivity_k: [4, 8, 12]
+  radius_quantiles: [0.05, 0.10]
+  symmetric: true
+  row_standardize: true
+  connect_across_sections: false
+
+spatial_null:
+  permutations_development: 100
+  permutations_final: 1000
+  exchangeability_block: sample_id
+
+landscape:
+  epsilon: 1.0e-8
+  grid_min_z: -2.5
+  grid_max_z: 2.5
+  grid_points: 61
+  marginalize_over_patients: true
+  support_k: 10
+  support_distance_quantile: 0.99
+
+counterfactual:
+  shifts_sd: [0.0, -0.5, -1.0]
+  optional_shift_sd: -1.5
+  tolerance: 1.0e-6
+  max_iterations: 1000
+  damping: 0.5
+  synchronous: true
+  require_empirical_support: true
+  convergence_diagnostics: true
+  require_local_spectral_radius_below_one: true
+

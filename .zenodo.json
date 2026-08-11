@@ -1,0 +1,19 @@
+{
+  "title": "Modelling Where Glioblastoma Cell States Gather Across Patients",
+  "upload_type": "software",
+  "description": "Reproducible cross-cohort spatial conditional modeling code for glioblastoma malignant-state occupancy and non-causal counterfactual re-equilibration.",
+  "creators": [
+    {
+      "name": "REPLACE_WITH_FAMILY_NAME, REPLACE_WITH_GIVEN_NAME",
+      "affiliation": "REPLACE_WITH_AFFILIATION"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "glioblastoma",
+    "spatial transcriptomics",
+    "cell-state plasticity",
+    "spatial modeling"
+  ],
+  "access_right": "open"
+}

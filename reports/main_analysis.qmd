@@ -1,0 +1,47 @@
+---
+title: "Spatial state landscape: main analysis"
+format:
+  html:
+    toc: true
+execute:
+  echo: false
+  warning: false
+---
+
+# Evidence boundary
+
+Results are reported in three non-interchangeable classes: observed spatial
+evidence, fitted predictive/statistical evidence, and non-causal model-based
+counterfactual scenarios.
+
+# Observed spatial evidence
+
+```{r}
+library(targets)
+x <- tar_read(canonical_features)
+x |> dplyr::count(dataset_id, patient_id, sample_id, mes_dominant)
+```
+
+# Fitted predictive/statistical evidence
+
+```{r}
+tar_read(lopo_performance)
+```
+
+```{r}
+tar_read(landscape_hypoxia_mechano) |> dplyr::filter(in_support)
+```
+
+# Model-based non-causal counterfactual scenarios
+
+```{r}
+tar_read(counterfactual_results) |>
+  dplyr::group_by(scenario, patient_id) |>
+  dplyr::summarise(mean_mes_probability = mean(probability, na.rm = TRUE), .groups = "drop")
+```
+
+# Session information
+
+```{r}
+sessionInfo()
+```

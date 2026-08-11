@@ -1,0 +1,8 @@
+source("R/utilities.R"); source("R/io.R"); source("R/models.R"); source("R/pipeline.R"); source("R/state_scoring.R")
+x <- read_canonical_features()
+probability_columns <- c("npc_probability", "opc_probability", "ac_probability", "mes_probability")
+assert_columns(x, probability_columns, "state probabilities")
+probs <- dplyr::select(x, dplyr::all_of(probability_columns))
+x$state_entropy <- state_entropy(probs)
+arrow::write_parquet(x, "data_processed/combined/canonical_features.parquet")
+message("Validated state probabilities and added normalized state entropy.")

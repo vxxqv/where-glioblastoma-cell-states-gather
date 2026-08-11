@@ -1,0 +1,7 @@
+invisible(lapply(c("R/utilities.R", "R/io.R"), source))
+samples <- read_sample_manifest()
+if (!nrow(samples)) cli::cli_abort("metadata/sample_manifest.tsv has no sample rows. Populate it from verified source metadata.")
+assert_no_missing(samples, c("dataset_id", "patient_id", "sample_id", "platform", "coordinate_unit", "x_column", "y_column"), "sample manifest")
+dir.create("checkpoints", showWarnings = FALSE)
+readr::write_tsv(samples, "checkpoints/validated_sample_manifest.tsv")
+message("Validated sample metadata without inventing missing patient or coordinate fields.")

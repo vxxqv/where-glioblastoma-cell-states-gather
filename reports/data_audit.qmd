@@ -1,0 +1,20 @@
+---
+title: "Data and provenance audit"
+format: html
+execute:
+  echo: true
+  warning: false
+---
+
+This report is descriptive. It does not contain fitted or counterfactual claims.
+
+```{r}
+source("R/utilities.R"); source("R/io.R")
+manifest <- read_data_manifest()
+validate_data_manifest(manifest, require_local = FALSE)
+manifest
+```
+
+```{r}
+sessionInfo()
+```

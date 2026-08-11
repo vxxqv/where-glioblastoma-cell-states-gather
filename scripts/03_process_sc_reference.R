@@ -1,0 +1,10 @@
+source("R/utilities.R"); source("R/io.R"); source("R/qc.R")
+path <- "data_processed/reference/sc_reference_input.rds"
+if (!file.exists(path)) cli::cli_abort("Missing {.path {path}}. Export the verified author-annotated SingleCellExperiment here first.")
+sce <- readRDS(path)
+require_namespaces(c("SingleCellExperiment", "SummarizedExperiment"))
+required <- c("dataset_id", "patient_id", "sample_id", "malignancy_label", "source_cell_type")
+assert_no_missing(as.data.frame(SummarizedExperiment::colData(sce)), required, "reference colData")
+if (!"counts" %in% SummarizedExperiment::assayNames(sce)) cli::cli_abort("Reference object requires a sparse raw-count assay named 'counts'.")
+save_checkpoint(sce, "checkpoints/sc_reference_validated.rds")
+message("Reference schema validated. QC thresholds remain review-gated by design.")

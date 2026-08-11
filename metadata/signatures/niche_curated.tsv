@@ -1,0 +1,33 @@
+axis	gene_symbol	role	evidence_note
+hypoxia_alt	CA9	anchor	Biochemical hypoxia marker
+hypoxia_alt	VEGFA	anchor	Hypoxia/angiogenesis response
+hypoxia_alt	LDHA	anchor	Hypoxia-linked glycolysis
+hypoxia_alt	PGK1	anchor	Hypoxia-linked glycolysis
+hypoxia_alt	HMOX1	anchor	Stress response
+glycolysis_lactate_alt	LDHA	anchor	Lactate production proxy
+glycolysis_lactate_alt	SLC16A3	anchor	Monocarboxylate transport proxy
+glycolysis_lactate_alt	SLC2A1	anchor	Glucose transport
+glycolysis_lactate_alt	HK2	anchor	Glycolysis
+glycolysis_lactate_alt	PFKP	anchor	Glycolysis
+mechano_ecm	CTGF	anchor	YAP/TAZ-linked target
+mechano_ecm	CYR61	anchor	YAP/TAZ-linked target
+mechano_ecm	PIEZO1	anchor	Mechanosensitive ion channel
+mechano_ecm	ITGB1	anchor	Integrin signaling
+mechano_ecm	PTK2	anchor	FAK signaling
+mechano_ecm	YAP1	anchor	Mechanotransduction regulator
+mechano_ecm	WWTR1	anchor	TAZ mechanotransduction regulator
+myeloid_tam	SPP1	anchor	TAM-associated program
+myeloid_tam	APOE	anchor	Myeloid lipid program
+myeloid_tam	TREM2	anchor	Myeloid/TAM state
+myeloid_tam	C1QA	anchor	Myeloid complement program
+vascular	PECAM1	anchor	Endothelial lineage
+vascular	VWF	anchor	Endothelial lineage
+vascular	KDR	anchor	Endothelial/VEGF signaling
+vascular	RGS5	anchor	Pericyte lineage
+vascular	PDGFRB	anchor	Pericyte lineage
+invasive_neuronal	OLIG1	anchor	Oligodendroglial context
+invasive_neuronal	OLIG2	anchor	Oligodendroglial context
+invasive_neuronal	SOX10	anchor	Oligodendroglial context
+invasive_neuronal	SNAP25	anchor	Neuronal/synaptic context
+invasive_neuronal	SYT1	anchor	Neuronal/synaptic context
+

@@ -1,0 +1,33 @@
+malignant_states:
+  source: "Neftel et al., Cell 2019, Table S2"
+  doi: "10.1016/j.cell.2019.06.024"
+  file: metadata/signatures/neftel2019_table_s2.tsv
+  modules: [AC, OPC, NPC1, NPC2, MES1, MES2]
+  collapsed_states:
+    NPC: [NPC1, NPC2]
+    OPC: [OPC]
+    AC: [AC]
+    MES: [MES1, MES2]
+  scoring: UCell
+  minimum_gene_coverage: 0.60
+
+niche_axes:
+  hallmark_source: msigdbr
+  hallmark_species: Homo sapiens
+  primary:
+    hypoxia_score: HALLMARK_HYPOXIA
+    glycolysis_score: HALLMARK_GLYCOLYSIS
+  curated_file: metadata/signatures/niche_curated.tsv
+  curated_secondary_only: true
+  minimum_gene_coverage: 0.50
+
+overlap_control:
+  remove_predictor_genes_overlapping_outcome_signatures: true
+  write_overlap_audit: tables/supplementary/signature_overlap_audit.tsv
+  maximum_fraction_removed_before_failure: 0.35
+
+language_boundaries:
+  glycolysis_score: "glycolysis/lactate-associated transcriptional proxy"
+  mechano_score: "ECM/mechanotransduction transcriptional proxy"
+  prohibited_terms: [measured_lactate, measured_stiffness]
+

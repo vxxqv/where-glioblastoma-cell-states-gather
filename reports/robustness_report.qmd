@@ -1,0 +1,19 @@
+---
+title: "Robustness and ablations"
+format: html
+execute:
+  echo: false
+  warning: false
+---
+
+This report preserves null findings, sign changes, and loss of replication.
+
+```{r}
+path <- "tables/supplementary/axis_ablation_performance.tsv"
+if (!file.exists(path)) stop("Run scripts/12_robustness_and_ablations.R first.")
+readr::read_tsv(path, show_col_types = FALSE)
+```
+
+```{r}
+sessionInfo()
+```

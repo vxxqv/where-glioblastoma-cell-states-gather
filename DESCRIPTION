@@ -1,0 +1,52 @@
+Package: gbmlandscape
+Type: Package
+Title: Modelling Where Glioblastoma Cell States Gather Across Patients
+Version: 0.1.3
+Authors@R: person("REPLACE", "AUTHOR", role = c("aut", "cre"), email = "replace@example.org")
+Description: Reproducible patient-held-out spatial conditional modeling of
+    glioblastoma malignant-state occupancy, effective fitted state potentials,
+    and non-causal counterfactual re-equilibration.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.4.0)
+Imports:
+    arrow,
+    checkmate,
+    cli,
+    data.table,
+    digest,
+    dplyr,
+    FNN,
+    ggplot2,
+    glmmTMB,
+    jsonlite,
+    Matrix,
+    methods,
+    purrr,
+    readr,
+    rlang,
+    scales,
+    spdep,
+    tibble,
+    tidyr,
+    withr,
+    yaml
+Suggests:
+    AUCell,
+    BiocParallel,
+    ComplexHeatmap,
+    curl,
+    DropletUtils,
+    msigdbr,
+    quarto,
+    scDblFinder,
+    SingleCellExperiment,
+    SpatialExperiment,
+    spacexr,
+    SummarizedExperiment,
+    targets,
+    testthat (>= 3.2.0),
+    UCell,
+    yardstick,
+    zellkonverter
+Config/testthat/edition: 3
