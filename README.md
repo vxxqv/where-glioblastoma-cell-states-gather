@@ -39,11 +39,13 @@ The mathematical definitions and reporting limits are recorded in
 ## Current status
 
 The modelling code, fixed-point calculations, configuration files, and software
-tests are present. The public research datasets are not stored in this
-repository. No biological result should be inferred from the code alone.
+tests are present. The processed GSE237183 archive has been verified locally,
+and its 13 IDH-wild-type glioblastoma sections pass the sparse source audit. Raw
+research data remain excluded from GitHub. No biological result should be
+inferred from source validation alone.
 
-The next practical task is to download the declared cohorts, inspect their exact
-file structures, and build the canonical feature table described in
+The next practical task is to add the authoritative Neftel Table S2 signature
+file, score the first cohort, and build the canonical feature table described in
 `docs/canonical_feature_contract.md`. The analysis stops if patient identifiers,
 coordinates, signatures, or required files are missing.
 
