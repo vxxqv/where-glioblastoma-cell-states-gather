@@ -8,3 +8,8 @@ testthat::test_that("binary probabilities form a valid two-class distribution", 
 testthat::test_that("formula interactions resolve to raw columns", {
   testthat::expect_setequal(raw_formula_variables(c("a:b", "c")), c("a", "b", "c"))
 })
+
+testthat::test_that("binary metrics reject invalid probabilities", {
+  testthat::expect_error(binary_metrics(c(0, 1), c(0.2)), "same positive length")
+  testthat::expect_error(binary_metrics(c(0, 1), c(0.2, 1.2)), "lie in")
+})

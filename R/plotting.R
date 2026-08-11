@@ -18,13 +18,15 @@ gbm_theme <- function(base_size = 9, base_family = "Arial") {
 
 save_plot_bundle <- function(plot, stem, width, height, dpi = 300, plotted_data = NULL, parameters = list()) {
   dir.create(dirname(stem), recursive = TRUE, showWarnings = FALSE)
-  ggplot2::ggsave(paste0(stem, ".pdf"), plot, width = width, height = height, units = "in", device = grDevices::cairo_pdf)
-  ggplot2::ggsave(paste0(stem, ".svg"), plot, width = width, height = height, units = "in")
-  ggplot2::ggsave(paste0(stem, ".png"), plot, width = width, height = height, units = "in", dpi = dpi)
-  ggplot2::ggsave(paste0(stem, ".tiff"), plot, width = width, height = height, units = "in", dpi = max(500, dpi), compression = "lzw")
-  if (!is.null(plotted_data)) atomic_write_tsv(plotted_data, paste0(stem, ".tsv"))
-  write_json_sidecar(paste0(stem, ".pdf"), target = basename(stem), parameters = parameters)
-  normalizePath(c(paste0(stem, ".pdf"), paste0(stem, ".svg"), paste0(stem, ".png"), paste0(stem, ".tiff")), winslash = "/", mustWork = TRUE)
+  image_paths <- paste0(stem, c(".pdf", ".svg", ".png", ".tiff"))
+  ggplot2::ggsave(image_paths[1], plot, width = width, height = height, units = "in", device = grDevices::cairo_pdf)
+  ggplot2::ggsave(image_paths[2], plot, width = width, height = height, units = "in")
+  ggplot2::ggsave(image_paths[3], plot, width = width, height = height, units = "in", dpi = dpi)
+  ggplot2::ggsave(image_paths[4], plot, width = width, height = height, units = "in", dpi = max(500, dpi), compression = "lzw")
+  output_paths <- image_paths
+  if (!is.null(plotted_data)) output_paths <- c(output_paths, atomic_write_tsv(plotted_data, paste0(stem, ".tsv")))
+  output_paths <- c(output_paths, write_json_sidecar(image_paths[1], target = basename(stem), parameters = parameters))
+  normalizePath(output_paths, winslash = "/", mustWork = TRUE)
 }
 
 plot_spatial_score <- function(meta, score, title = NULL) {

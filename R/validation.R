@@ -18,20 +18,28 @@ verify_locked_program <- function(path = "models/locked_spatial_program.tsv") {
 
 paired_recurrence_test <- function(scores, patient = "patient_id", context = "disease_context", value = "program_score") {
   assert_columns(scores, c(patient, context, value), "recurrence scores")
+  if (anyDuplicated(scores[c(patient, context)])) {
+    cli::cli_abort("Recurrence scores must contain one value per patient and disease context.")
+  }
   wide <- scores |>
     dplyr::select(dplyr::all_of(c(patient, context, value))) |>
     tidyr::pivot_wider(names_from = dplyr::all_of(context), values_from = dplyr::all_of(value))
   assert_columns(wide, c("primary", "recurrent"), "paired recurrence data")
-  test <- stats::wilcox.test(wide$recurrent, wide$primary, paired = TRUE, exact = FALSE, conf.int = TRUE)
-  tibble::tibble(n_pairs = sum(stats::complete.cases(wide$primary, wide$recurrent)), median_change = stats::median(wide$recurrent - wide$primary, na.rm = TRUE), p_value = test$p.value)
+  complete <- stats::complete.cases(wide$primary, wide$recurrent)
+  if (sum(complete) < 3L) cli::cli_abort("At least three complete patient pairs are required.")
+  test <- stats::wilcox.test(wide$recurrent[complete], wide$primary[complete], paired = TRUE, exact = FALSE, conf.int = TRUE)
+  tibble::tibble(n_pairs = sum(complete), median_change = stats::median(wide$recurrent[complete] - wide$primary[complete]), p_value = test$p.value)
 }
 
 patient_bootstrap <- function(data, statistic, patient_col = "patient_id", replicates = 2000L, seed = 19082019) {
+  assert_columns(data, patient_col, "bootstrap data")
   patients <- unique(data[[patient_col]])
+  if (anyNA(patients) || length(patients) < 2L) cli::cli_abort("Patient bootstrap requires at least two identified patients.")
+  if (length(replicates) != 1L || !is.finite(replicates) || replicates < 1) cli::cli_abort("replicates must be at least 1.")
+  replicates <- as.integer(replicates)
   withr::with_seed(seed, replicate(replicates, {
     draw <- sample(patients, length(patients), replace = TRUE)
     boot <- dplyr::bind_rows(lapply(seq_along(draw), function(i) dplyr::mutate(data[data[[patient_col]] == draw[i], , drop = FALSE], bootstrap_patient = i)))
     statistic(boot)
   }))
 }
-

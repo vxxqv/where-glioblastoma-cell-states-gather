@@ -33,6 +33,8 @@ class ReferenceCoreTests(unittest.TestCase):
         self.assertTrue(result["global_contraction_sufficient"])
         self.assertTrue(result["locally_stable_sufficient"])
         self.assertTrue(all(0 < p < 1 for p in result["probability"]))
+        with self.assertRaisesRegex(ValueError, "max_iterations"):
+            fixed_point_binary([0.0], 0.0, [[1.0]], max_iterations=0)
 
     def test_nonadditivity(self):
         self.assertAlmostEqual(nonadditivity(0.5, 0.4, 0.45, 0.3), -0.05)

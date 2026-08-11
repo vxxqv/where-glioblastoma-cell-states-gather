@@ -1,6 +1,8 @@
 morans_i <- function(x, W) {
   x <- as.numeric(x)
-  if (length(x) != nrow(W) || any(!is.finite(x))) cli::cli_abort("Invalid Moran input.")
+  if (!all(dim(W) == c(length(x), length(x))) || any(!is.finite(x)) || any(!is.finite(W))) {
+    cli::cli_abort("Invalid Moran input.")
+  }
   z <- x - mean(x)
   s0 <- sum(W)
   if (s0 <= 0 || sum(z^2) == 0) return(NA_real_)
@@ -8,6 +10,11 @@ morans_i <- function(x, W) {
 }
 
 bivariate_moran <- function(x, y, W) {
+  x <- as.numeric(x)
+  y <- as.numeric(y)
+  if (length(x) != length(y) || !all(dim(W) == c(length(x), length(x))) || any(!is.finite(W))) {
+    cli::cli_abort("Invalid bivariate Moran input.")
+  }
   xz <- as.numeric(scale(x))
   yz <- as.numeric(scale(y))
   if (any(!is.finite(c(xz, yz)))) return(NA_real_)
@@ -16,24 +23,49 @@ bivariate_moran <- function(x, y, W) {
 
 permute_within_sections <- function(x, section, seed = NULL) {
   if (length(x) != length(section)) cli::cli_abort("Permutation block length mismatch.")
-  draw <- function() unlist(lapply(split(seq_along(x), section), function(i) sample(x[i], length(i), replace = FALSE)), use.names = FALSE)
+  if (any(is.na(section))) cli::cli_abort("Permutation blocks cannot be missing.")
+  draw <- function() {
+    out <- x
+    for (indices in split(seq_along(x), section)) {
+      out[indices] <- sample(x[indices], length(indices), replace = FALSE)
+    }
+    out
+  }
   if (is.null(seed)) draw() else withr::with_seed(seed, draw())
 }
 
 spatial_permutation_test <- function(x, y, W, section, permutations = 1000L, seed = 19082019) {
+  if (length(permutations) != 1L || !is.finite(permutations) || permutations < 2) {
+    cli::cli_abort("permutations must be at least 2.")
+  }
   observed <- bivariate_moran(x, y, W)
   null <- withr::with_seed(seed, replicate(permutations, bivariate_moran(x, permute_within_sections(y, section), W)))
+  finite_null <- null[is.finite(null)]
+  null_mean <- if (length(finite_null)) mean(finite_null) else NA_real_
+  null_sd <- if (length(finite_null) > 1L) stats::sd(finite_null) else NA_real_
+  z <- if (is.finite(null_sd) && null_sd > 0) (observed - null_mean) / null_sd else NA_real_
+  p_two_sided <- if (is.finite(observed)) {
+    (1 + sum(abs(finite_null) >= abs(observed))) / (length(finite_null) + 1)
+  } else {
+    NA_real_
+  }
   tibble::tibble(
     observed = observed,
-    null_mean = mean(null, na.rm = TRUE),
-    null_sd = stats::sd(null, na.rm = TRUE),
-    z = (observed - null_mean) / null_sd,
-    p_two_sided = (1 + sum(abs(null) >= abs(observed), na.rm = TRUE)) / (permutations + 1),
+    null_mean = null_mean,
+    null_sd = null_sd,
+    z = z,
+    p_two_sided = p_two_sided,
     permutations = permutations
   )
 }
 
 neighborhood_enrichment <- function(labels, W, section, permutations = 1000L, seed = 19082019) {
+  if (length(labels) != length(section) || !all(dim(W) == c(length(labels), length(labels)))) {
+    cli::cli_abort("Invalid neighborhood-enrichment input.")
+  }
+  if (length(permutations) != 1L || !is.finite(permutations) || permutations < 2) {
+    cli::cli_abort("permutations must be at least 2.")
+  }
   lev <- sort(unique(labels))
   edge_index <- Matrix::summary(W)
   observed <- table(factor(labels[edge_index$i], levels = lev), factor(labels[edge_index$j], levels = lev))
@@ -41,7 +73,12 @@ neighborhood_enrichment <- function(labels, W, section, permutations = 1000L, se
     lp <- permute_within_sections(labels, section)
     as.numeric(table(factor(lp[edge_index$i], levels = lev), factor(lp[edge_index$j], levels = lev)))
   }))
-  z <- (as.numeric(observed) - rowMeans(null)) / apply(null, 1L, stats::sd)
-  tidyr::expand_grid(from = lev, to = lev) |>
-    dplyr::mutate(observed = as.numeric(observed), z = z)
+  null_sd <- apply(null, 1L, stats::sd)
+  z <- rep(NA_real_, length(null_sd))
+  valid <- is.finite(null_sd) & null_sd > 0
+  z[valid] <- (as.numeric(observed)[valid] - rowMeans(null)[valid]) / null_sd[valid]
+  out <- as.data.frame(observed, responseName = "observed", stringsAsFactors = FALSE)
+  names(out)[1:2] <- c("from", "to")
+  tibble::as_tibble(out) |>
+    dplyr::mutate(observed = as.numeric(.data$observed), z = z)
 }

@@ -9,4 +9,5 @@ testthat::test_that("section graph has reciprocal edges and no cross-section lin
   reciprocal <- paste(graph$edges$to, graph$edges$from) %in% paste(graph$edges$from, graph$edges$to)
   testthat::expect_true(all(reciprocal))
   testthat::expect_equal(as.numeric(Matrix::rowSums(graph$adjacency)), rep(1, 6))
+  testthat::expect_error(graph_lag(graph$adjacency, c(rep(1, 5), NA)), "finite")
 })

@@ -41,7 +41,15 @@ read_canonical_features <- function(path = "data_processed/combined/canonical_fe
   x <- validate_canonical_metadata(x)
   assert_columns(x, canonical_feature_columns(), "canonical feature table")
   if (anyNA(x[canonical_feature_columns()])) cli::cli_abort("Canonical modeling features contain missing values.")
-  if (any(x$mes_probability < 0 | x$mes_probability > 1)) cli::cli_abort("mes_probability must lie in [0,1].")
+  probability_columns <- c("npc_probability", "opc_probability", "ac_probability", "mes_probability")
+  probabilities <- as.matrix(x[probability_columns])
+  if (any(!is.finite(probabilities)) || any(probabilities < 0 | probabilities > 1)) {
+    cli::cli_abort("State probabilities must be finite and lie in [0,1].")
+  }
+  if (any(abs(rowSums(probabilities) - 1) > 1e-6)) {
+    cli::cli_abort("State probabilities must sum to one within each location.")
+  }
+  if (!is.logical(x$mes_dominant)) cli::cli_abort("mes_dominant must be logical.")
   x
 }
 

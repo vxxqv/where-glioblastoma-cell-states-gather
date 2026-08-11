@@ -10,7 +10,10 @@ read_state_signatures <- function(path = "metadata/signatures/neftel2019_table_s
 
 signature_coverage <- function(signatures, available_genes) {
   purrr::imap_dfr(signatures, function(genes, name) {
-    tibble::tibble(signature = name, total_genes = length(unique(genes)), present_genes = sum(unique(genes) %in% available_genes), coverage = present_genes / total_genes)
+    unique_genes <- unique(genes)
+    if (!length(unique_genes)) cli::cli_abort("Signature {name} is empty.")
+    present <- sum(unique_genes %in% available_genes)
+    tibble::tibble(signature = name, total_genes = length(unique_genes), present_genes = present, coverage = present / length(unique_genes))
   })
 }
 
@@ -38,6 +41,7 @@ state_scores_to_probabilities <- function(state_scores, margin = 0.05, temperatu
   assert_columns(state_scores, states, "state scores")
   scores <- as.matrix(state_scores[states])
   if (any(!is.finite(scores))) cli::cli_abort("State scores contain non-finite values.")
+  if (!is.finite(margin) || margin < 0 || margin > 1) cli::cli_abort("margin must lie in [0,1].")
   if (!is.finite(temperature) || temperature <= 0) cli::cli_abort("temperature must be positive.")
   centered <- sweep(scores, 1L, rowMeans(scores), "-") / temperature
   probs <- softmax_rows(centered)

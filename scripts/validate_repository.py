@@ -1,11 +1,17 @@
 from pathlib import Path
+import csv
+import json
 import re
 import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+TITLE = "Modelling Where Glioblastoma Cell States Gather Across Patients"
+AUTHOR = "Vivaan Patni"
+AFFILIATION = "Independent Researcher, Dubai, United Arab Emirates"
+EMAIL = "vivaanpatni2010@gmail.com"
 REQUIRED = [
-    "README.md", "LICENSE", "CITATION.cff", "DESCRIPTION", "_targets.R",
+    "README.md", "LICENSE", "CITATION.cff", "DESCRIPTION", ".gitattributes", "_targets.R",
     "config/project.yml", "config/signatures.yml", "config/model.yml",
     "metadata/data_manifest.tsv", "metadata/sample_manifest.tsv",
     "R/io.R", "R/qc.R", "R/gene_mapping.R", "R/state_scoring.R",
@@ -21,6 +27,7 @@ REQUIRED += [f"scripts/{number:02d}_{name}.R" for number, name in enumerate([
     "external_recurrence_validation", "robustness_and_ablations",
     "make_all_figures", "make_all_tables",
 ])]
+TEXT_SUFFIXES = {".R", ".py", ".md", ".qmd", ".txt", ".yml", ".yaml", ".json", ".cff", ".tsv"}
 
 
 def balanced_r_delimiters(path: Path) -> bool:
@@ -55,31 +62,102 @@ def balanced_r_delimiters(path: Path) -> bool:
     return not stack and quote is None
 
 
+def repository_text_files() -> list[Path]:
+    files = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts:
+            continue
+        if path.suffix in TEXT_SUFFIXES or path.name in {"DESCRIPTION", "LICENSE"}:
+            files.append(path)
+    return files
+
+
+def check_text_cleanliness(files: list[Path]) -> list[str]:
+    errors = []
+    placeholder_terms = ("RE" + "PLACE", "T" + "BD", "TO" + "DO", "FIX" + "ME")
+    placeholder_pattern = re.compile(rf"\b(?:{'|'.join(placeholder_terms)})\b")
+    em_dash = chr(8212)
+    triple_double = '"' * 3
+    triple_single = "'" * 3
+    validator = Path(__file__).resolve()
+    for path in files:
+        text = path.read_text(encoding="utf-8")
+        relative = path.relative_to(ROOT)
+        if em_dash in text:
+            errors.append(f"Em dash found in {relative}")
+        if path.resolve() != validator and placeholder_pattern.search(text):
+            errors.append(f"Unfinished placeholder found in {relative}")
+        if path.suffix in {".R", ".py"}:
+            if any(line.lstrip().startswith("#") for line in text.splitlines()):
+                errors.append(f"Code comment found in {relative}")
+            if path.suffix == ".py" and (triple_double in text or triple_single in text):
+                errors.append(f"Python docstring found in {relative}")
+    return errors
+
+
+def check_manifest() -> list[str]:
+    path = ROOT / "metadata/data_manifest.tsv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.reader(handle, delimiter="\t"))
+    if not rows:
+        return ["Data manifest is empty"]
+    width = len(rows[0])
+    if any(len(row) != width for row in rows):
+        return ["Data manifest rows do not match the header width"]
+    required = {"dataset_id", "patient_id", "sample_id", "source_accession", "source_url", "sha256", "status"}
+    if not required.issubset(rows[0]):
+        return ["Data manifest schema is incomplete"]
+    return []
+
+
+def check_identity() -> list[str]:
+    errors = []
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    description = (ROOT / "DESCRIPTION").read_text(encoding="utf-8")
+    citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    zenodo = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+    if readme.splitlines()[0] != f"# {TITLE}":
+        errors.append("README title is incorrect")
+    if f"Title: {TITLE}" not in description or f'title: "{TITLE}"' not in citation:
+        errors.append("Project title is inconsistent")
+    combined = "\n".join((readme, description, citation, json.dumps(zenodo)))
+    for value in ("Vivaan", "Patni", AFFILIATION, EMAIL):
+        if value not in combined:
+            errors.append(f"Missing author metadata value: {value}")
+    if AUTHOR not in readme:
+        errors.append("README does not identify the author")
+    if zenodo.get("creators", [{}])[0].get("name") != "Patni, Vivaan":
+        errors.append("Zenodo creator metadata is incorrect")
+    return errors
+
+
 def main() -> int:
+    errors = []
     missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
-    if missing:
-        print("Missing required files:", *missing, sep="\n- ")
-        return 1
+    errors.extend(f"Missing required file: {path}" for path in missing)
 
     targets = (ROOT / "_targets.R").read_text(encoding="utf-8")
     for name in ("lopo_predictions", "final_model_bundle", "counterfactual_results"):
         if not re.search(rf"\btar_target\s*\(\s*{name}\b", targets):
-            print(f"Missing target: {name}")
-            return 1
-
-    manifest_header = (ROOT / "metadata/data_manifest.tsv").read_text(encoding="utf-8").splitlines()[0].split("\t")
-    required_manifest = {"dataset_id", "patient_id", "sample_id", "source_accession", "source_url", "sha256", "status"}
-    if not required_manifest.issubset(manifest_header):
-        print("Manifest schema is incomplete")
-        return 1
+            errors.append(f"Missing target: {name}")
 
     r_files = list((ROOT / "R").glob("*.R")) + list((ROOT / "scripts").glob("*.R")) + [ROOT / "_targets.R"]
-    unbalanced = [str(path.relative_to(ROOT)) for path in r_files if not balanced_r_delimiters(path)]
-    if unbalanced:
-        print("Unbalanced R delimiters:", *unbalanced, sep="\n- ")
+    errors.extend(
+        f"Unbalanced R delimiters: {path.relative_to(ROOT)}"
+        for path in r_files
+        if not balanced_r_delimiters(path)
+    )
+    errors.extend(check_manifest())
+    errors.extend(check_identity())
+    errors.extend(check_text_cleanliness(repository_text_files()))
+
+    if errors:
+        print("Repository validation failed:")
+        for error in errors:
+            print(f"- {error}")
         return 1
 
-    print(f"Repository structure valid: {len(REQUIRED)} required files and {len(r_files)} R files checked.")
+    print(f"Repository valid: {len(REQUIRED)} required files, {len(r_files)} R files, and all text checks passed.")
     return 0
 
 
