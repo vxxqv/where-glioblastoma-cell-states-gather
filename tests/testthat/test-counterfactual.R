@@ -22,8 +22,9 @@ testthat::test_that("fixed-point update converges on a row-normalized fixture", 
 testthat::test_that("counterfactual support replaces the fitted probability cleanly", {
   data <- tibble::tibble(a = c(0, 1))
   W <- Matrix::Diagonal(2)
-  result <- testthat::expect_warning(
-    counterfactual_scenario(
+  result <- NULL
+  testthat::expect_warning(
+    result <- counterfactual_scenario(
       data,
       c(a = 0.25),
       function(x) x$a,

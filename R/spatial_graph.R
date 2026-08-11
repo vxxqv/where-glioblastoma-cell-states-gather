@@ -16,7 +16,13 @@ build_section_graph <- function(meta, k = 6L, symmetric = TRUE, row_standardize 
     )
   })
   if (symmetric) {
-    edges <- dplyr::bind_rows(edges, dplyr::transmute(edges, from = .data$to, to = .data$from, distance = .data$distance, sample_id = .data$sample_id)) |>
+    reverse_edges <- tibble::tibble(
+      from = edges$to,
+      to = edges$from,
+      distance = edges$distance,
+      sample_id = edges$sample_id
+    )
+    edges <- dplyr::bind_rows(edges, reverse_edges) |>
       dplyr::distinct(.data$from, .data$to, .keep_all = TRUE)
   }
   assert_no_cross_section_edges(edges, meta)

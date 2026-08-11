@@ -65,7 +65,10 @@ def balanced_r_delimiters(path: Path) -> bool:
 def repository_text_files() -> list[Path]:
     files = []
     for path in ROOT.rglob("*"):
-        if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts:
+        relative = path.relative_to(ROOT)
+        if not path.is_file() or ".git" in relative.parts or "__pycache__" in relative.parts:
+            continue
+        if relative.parts[:2] == ("renv", "library"):
             continue
         if path.suffix in TEXT_SUFFIXES or path.name in {"DESCRIPTION", "LICENSE"}:
             files.append(path)

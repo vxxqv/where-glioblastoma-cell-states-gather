@@ -31,7 +31,11 @@ mask_grid_support <- function(grid, training, axes, k = 10L, distance_quantile =
   cutoff <- stats::quantile(train_nn, distance_quantile, names = FALSE)
   query_d <- FNN::get.knnx(train, query, k = 1L)$nn.dist[, 1L]
   hull <- grDevices::chull(train[, 1], train[, 2])
-  inside <- point_in_polygon(query[, 1], query[, 2], train[hull, 1], train[hull, 2])
+  inside <- if (length(hull) < 3L) {
+    rep(TRUE, nrow(query))
+  } else {
+    point_in_polygon(query[, 1], query[, 2], train[hull, 1], train[hull, 2])
+  }
   dplyr::mutate(grid, support_distance = query_d, in_support = inside & query_d <= cutoff)
 }
 
