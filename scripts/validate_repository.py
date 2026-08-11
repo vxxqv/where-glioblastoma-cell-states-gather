@@ -14,6 +14,8 @@ REQUIRED = [
     "README.md", "LICENSE", "CITATION.cff", "DESCRIPTION", ".gitattributes", "_targets.R",
     "config/project.yml", "config/signatures.yml", "config/model.yml",
     "metadata/data_manifest.tsv", "metadata/sample_manifest.tsv",
+    "metadata/signatures/README.md", "metadata/signatures/neftel2019_table_s2.tsv",
+    "metadata/signatures/source_signature_checksums.tsv",
     "R/io.R", "R/qc.R", "R/gene_mapping.R", "R/state_scoring.R",
     "R/niche_scoring.R", "R/deconvolution.R", "R/spatial_graph.R",
     "R/spatial_stats.R", "R/models.R", "R/landscape.R",
@@ -113,6 +115,31 @@ def check_manifest() -> list[str]:
     return []
 
 
+def check_signatures() -> list[str]:
+    errors = []
+    path = ROOT / "metadata/signatures/neftel2019_table_s2.tsv"
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    expected_columns = ["module", "gene_symbol", "source_doi", "source_table"]
+    if not rows or list(rows[0]) != expected_columns:
+        return ["State signature schema is incorrect"]
+    expected_counts = {"AC": 39, "OPC": 50, "NPC1": 50, "NPC2": 50, "MES1": 50, "MES2": 50}
+    observed_counts = {module: sum(row["module"] == module for row in rows) for module in expected_counts}
+    if observed_counts != expected_counts or len(rows) != 289:
+        errors.append("State signature module counts are incorrect")
+    pairs = [(row["module"], row["gene_symbol"]) for row in rows]
+    if len(set(pairs)) != len(pairs):
+        errors.append("State signatures contain duplicate module and gene pairs")
+    if any(row["source_doi"] != "10.1016/j.cell.2019.06.024" or row["source_table"] != "Table S2" for row in rows):
+        errors.append("State signature provenance is inconsistent")
+    checksum_path = ROOT / "metadata/signatures/source_signature_checksums.tsv"
+    with checksum_path.open(encoding="utf-8", newline="") as handle:
+        checksums = list(csv.DictReader(handle, delimiter="\t"))
+    if len(checksums) != 1 or not re.fullmatch(r"[0-9a-f]{64}", checksums[0].get("sha256", "")):
+        errors.append("Source signature checksum record is invalid")
+    return errors
+
+
 def check_identity() -> list[str]:
     errors = []
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -151,6 +178,7 @@ def main() -> int:
         if not balanced_r_delimiters(path)
     )
     errors.extend(check_manifest())
+    errors.extend(check_signatures())
     errors.extend(check_identity())
     errors.extend(check_text_cleanliness(repository_text_files()))
 
