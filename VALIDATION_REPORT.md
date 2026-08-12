@@ -22,11 +22,21 @@ Validation date: 12 August 2026
   13 sections, with no missing scores or duplicated feature keys.
 - State-score output integrity: passed for 13 compressed files; probability
   rows sum to one and all recorded SHA256 checksums match.
+- Greenwald QC review: approved; 23,991 of 25,488 spots pass the frozen
+  section-specific rules, and all spots remain traceable through explicit flags.
+- MSigDB Hallmark import: passed for the 2026.1.Hs hypoxia and glycolysis sets,
+  with 200 unique genes in each frozen set.
+- Outcome-predictor overlap control: passed for all six niche axes after removal
+  of malignant-state signature genes; the largest removed fraction is below the
+  frozen 35% limit.
+- Sequential niche scoring: passed for 13 sections and 25,488 spots, with six
+  finite UCell scores per spot, minimum signature coverage of 98.3%, and matching
+  SHA256 checksums.
 - Biological interpretation: not generated.
 - Native R test suite: passed under R 4.6.1.
 - Local source audit: passed without downloading data.
 - Quarto 1.10.18: installed on the analysis workstation; manuscript rendering
   is deferred until biological results exist.
 
-QC review, niche scoring, canonical feature assembly, predictive modelling,
-manuscript rendering, and DOI-backed release remain pending.
+Canonical feature assembly, predictive modelling, manuscript rendering, and
+DOI-backed release remain pending.

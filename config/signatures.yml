@@ -13,6 +13,8 @@ malignant_states:
 
 niche_axes:
   hallmark_source: msigdbr
+  hallmark_release: 2026.1.Hs
+  hallmark_file: metadata/signatures/msigdb_hallmark.tsv
   hallmark_species: Homo sapiens
   primary:
     hypoxia_score: HALLMARK_HYPOXIA
@@ -30,4 +32,3 @@ language_boundaries:
   glycolysis_score: "glycolysis/lactate-associated transcriptional proxy"
   mechano_score: "ECM/mechanotransduction transcriptional proxy"
   prohibited_terms: [measured_lactate, measured_stiffness]
-

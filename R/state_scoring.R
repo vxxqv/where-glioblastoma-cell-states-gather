@@ -90,8 +90,9 @@ state_entropy <- function(probabilities, epsilon = 1e-12) {
 audit_signature_overlap <- function(outcome_signatures, predictor_signatures, maximum_fraction_removed = 0.35) {
   outcome <- unique(unlist(outcome_signatures, use.names = FALSE))
   audit <- purrr::imap_dfr(predictor_signatures, function(genes, axis) {
-    overlap <- intersect(unique(genes), outcome)
-    tibble::tibble(axis = axis, gene_symbol = overlap, original_n = length(unique(genes)), overlap_n = length(overlap), fraction_removed = length(overlap) / length(unique(genes)))
+    unique_genes <- unique(genes)
+    overlap <- unique_genes %in% outcome
+    tibble::tibble(axis = axis, gene_symbol = unique_genes, overlaps_outcome = overlap, original_n = length(unique_genes), overlap_n = sum(overlap), fraction_removed = sum(overlap) / length(unique_genes))
   })
   bad <- unique(audit$axis[audit$fraction_removed > maximum_fraction_removed])
   if (length(bad)) cli::cli_abort("Outcome/predictor signature overlap exceeds limit for: {paste(bad, collapse=', ')}")

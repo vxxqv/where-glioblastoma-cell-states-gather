@@ -2,7 +2,7 @@
 title: "Spatial GBM quality-control report"
 format: html
 execute:
-  echo: true
+  echo: false
   warning: false
 ---
 
@@ -10,10 +10,27 @@ This report contains observed quality-control evidence only. Thresholds must be
 reviewed and approved before exclusion.
 
 ```{r}
-source("R/utilities.R"); source("R/io.R"); source("R/qc.R"); source("R/models.R"); source("R/pipeline.R")
-x <- read_canonical_features()
-x |>
-  dplyr::count(dataset_id, patient_id, sample_id, platform, name = "locations")
+invisible(lapply(c("R/utilities.R", "R/qc.R", "R/plotting.R"), source))
+files <- sort(list.files("data_processed/greenwald_2024/state_scores", pattern = "_state_scores[.]tsv[.]gz$", full.names = TRUE))
+x <- dplyr::bind_rows(lapply(files, readr::read_tsv, show_col_types = FALSE, progress = FALSE))
+thresholds <- propose_qc_thresholds(x)
+evaluated <- apply_qc_thresholds(x, thresholds, approved = TRUE)
+impact <- qc_summary(evaluated) |>
+  dplyr::mutate(flagged = .data$input - .data$passes_core_qc, retained_fraction = .data$passes_core_qc / .data$input)
+qc <- plot_qc_distributions(x, thresholds)
+qc$plot
+```
+
+The gold markers are section-specific proposals. They have not been applied.
+Approval requires reviewing the full distributions and the retained spot count
+for every section.
+
+```{r}
+thresholds
+```
+
+```{r}
+impact
 ```
 
 ```{r}

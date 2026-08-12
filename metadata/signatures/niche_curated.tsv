@@ -20,6 +20,25 @@ myeloid_tam	SPP1	anchor	TAM-associated program
 myeloid_tam	APOE	anchor	Myeloid lipid program
 myeloid_tam	TREM2	anchor	Myeloid/TAM state
 myeloid_tam	C1QA	anchor	Myeloid complement program
+myeloid_tam	C1QB	anchor	Myeloid complement program
+myeloid_tam	C1QC	anchor	Myeloid complement program
+myeloid_tam	AIF1	anchor	Microglial and macrophage lineage
+myeloid_tam	TYROBP	anchor	Myeloid signaling adaptor
+myeloid_tam	LST1	anchor	Myeloid lineage
+myeloid_tam	FCER1G	anchor	Myeloid signaling adaptor
+myeloid_tam	CTSS	anchor	Myeloid antigen processing
+myeloid_tam	CD68	anchor	Macrophage lineage
+myeloid_tam	CSF1R	anchor	Macrophage and microglial lineage
+myeloid_tam	ITGAM	anchor	Myeloid lineage
+myeloid_tam	PTPRC	anchor	Immune lineage
+myeloid_tam	LAPTM5	anchor	Myeloid enriched lysosomal program
+myeloid_tam	SPI1	anchor	Myeloid lineage regulator
+myeloid_tam	CX3CR1	anchor	Microglial lineage
+myeloid_tam	P2RY12	anchor	Homeostatic microglial lineage
+myeloid_tam	TMEM119	anchor	Microglial lineage
+myeloid_tam	GPR34	anchor	Microglial lineage
+myeloid_tam	MERTK	anchor	Myeloid phagocytic program
+myeloid_tam	SALL1	anchor	Microglial lineage regulator
 vascular	PECAM1	anchor	Endothelial lineage
 vascular	VWF	anchor	Endothelial lineage
 vascular	KDR	anchor	Endothelial/VEGF signaling
@@ -30,4 +49,26 @@ invasive_neuronal	OLIG2	anchor	Oligodendroglial context
 invasive_neuronal	SOX10	anchor	Oligodendroglial context
 invasive_neuronal	SNAP25	anchor	Neuronal/synaptic context
 invasive_neuronal	SYT1	anchor	Neuronal/synaptic context
-
+invasive_neuronal	SYN1	anchor	Neuronal/synaptic context
+invasive_neuronal	SYP	anchor	Neuronal/synaptic context
+invasive_neuronal	VAMP2	anchor	Synaptic vesicle program
+invasive_neuronal	STX1A	anchor	Synaptic vesicle program
+invasive_neuronal	DLG4	anchor	Postsynaptic context
+invasive_neuronal	NRXN1	anchor	Neuronal adhesion and synaptic context
+invasive_neuronal	BSN	anchor	Presynaptic context
+invasive_neuronal	PCLO	anchor	Presynaptic context
+invasive_neuronal	SHANK2	anchor	Postsynaptic context
+invasive_neuronal	MAP2	anchor	Neuronal lineage
+invasive_neuronal	TUBB3	anchor	Neuronal lineage
+invasive_neuronal	NEFL	anchor	Neuronal lineage
+invasive_neuronal	NEFM	anchor	Neuronal lineage
+invasive_neuronal	GRIN1	anchor	Glutamatergic neuronal context
+invasive_neuronal	CAMK2A	anchor	Excitatory neuronal context
+invasive_neuronal	SLC17A7	anchor	Excitatory neuronal context
+invasive_neuronal	GAD1	anchor	Inhibitory neuronal context
+invasive_neuronal	GAD2	anchor	Inhibitory neuronal context
+invasive_neuronal	ZIC1	anchor	Neuron-rich glioma context
+invasive_neuronal	GABRA1	anchor	Neuron-rich glioma context
+invasive_neuronal	MBP	anchor	Mature oligodendroglial context
+invasive_neuronal	PLP1	anchor	Mature oligodendroglial context
+invasive_neuronal	CNP	anchor	Mature oligodendroglial context

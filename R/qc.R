@@ -1,11 +1,19 @@
+robust_log_qc_bound <- function(x, multiplier, direction) {
+  if (any(!is.finite(x)) || any(x < 0)) cli::cli_abort("QC count metrics must be finite and non-negative.")
+  transformed <- log1p(x)
+  center <- stats::median(transformed)
+  spread <- stats::mad(transformed)
+  max(0, expm1(center + direction * multiplier * spread))
+}
+
 propose_qc_thresholds <- function(meta, batch_col = "sample_id") {
   assert_columns(meta, c(batch_col, "detected_features", "total_counts", "percent_mt"), "QC metadata")
   dplyr::group_by(meta, .data[[batch_col]]) |>
     dplyr::summarise(
-      min_features = max(0, stats::median(.data$detected_features, na.rm = TRUE) - 3 * stats::mad(.data$detected_features, na.rm = TRUE)),
-      max_features = stats::median(.data$detected_features, na.rm = TRUE) + 5 * stats::mad(.data$detected_features, na.rm = TRUE),
-      min_counts = max(0, stats::median(.data$total_counts, na.rm = TRUE) - 3 * stats::mad(.data$total_counts, na.rm = TRUE)),
-      max_counts = stats::median(.data$total_counts, na.rm = TRUE) + 5 * stats::mad(.data$total_counts, na.rm = TRUE),
+      min_features = robust_log_qc_bound(.data$detected_features, 3, -1),
+      max_features = robust_log_qc_bound(.data$detected_features, 5, 1),
+      min_counts = robust_log_qc_bound(.data$total_counts, 3, -1),
+      max_counts = robust_log_qc_bound(.data$total_counts, 5, 1),
       max_percent_mt = stats::quantile(.data$percent_mt, 0.99, na.rm = TRUE, names = FALSE),
       .groups = "drop"
     ) |>
@@ -46,4 +54,3 @@ qc_summary <- function(meta, batch_col = "sample_id") {
       .groups = "drop"
     )
 }
-
