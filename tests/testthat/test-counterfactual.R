@@ -9,6 +9,13 @@ testthat::test_that("counterfactual shifts are selective and non-mutating", {
   testthat::expect_error(apply_standardized_shifts(x, c(1)), "must be named")
 })
 
+testthat::test_that("counterfactual scenarios contain only unique comparisons", {
+  scenarios <- make_counterfactual_scenarios(c("a", "b", "c", "d"))
+  testthat::expect_equal(nrow(scenarios), 33L)
+  testthat::expect_equal(sum(scenarios$scenario == "baseline"), 1L)
+  testthat::expect_false(any(!is.na(scenarios$axis_b) & (scenarios$shift_a == 0 | scenarios$shift_b == 0)))
+})
+
 testthat::test_that("fixed-point update converges on a row-normalized fixture", {
   W <- Matrix::Matrix(matrix(c(0, 1, 1, 0), 2, 2), sparse = TRUE)
   fit <- fixed_point_binary(c(-0.2, 0.2), 0.8, W, damping = 0.5)

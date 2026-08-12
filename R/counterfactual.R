@@ -35,7 +35,7 @@ fixed_point_binary <- function(eta, lag_coefficient, W, initial = NULL, damping 
     cli::cli_abort("Invalid fixed-point parameters.")
   }
   if (!all(dim(W) == c(n, n))) cli::cli_abort("Fixed-point graph dimensions do not match eta.")
-  if (any(!is.finite(W))) cli::cli_abort("Fixed-point graph contains non-finite weights.")
+  if (any(!is.finite(methods::slot(W, "x")))) cli::cli_abort("Fixed-point graph contains non-finite weights.")
   if (length(damping) != 1L || !is.finite(damping) || damping <= 0 || damping > 1) {
     cli::cli_abort("damping must be in (0,1].")
   }

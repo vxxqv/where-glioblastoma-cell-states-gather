@@ -19,6 +19,10 @@ for a held-out patient are population-level. M0-M4 are fixed in
 `config/model.yml`. Only two interactions are primary: hypoxia x
 ECM/mechanotransduction and glycolysis/lactate-associated x myeloid/TAM.
 
+Adjustment terms with no variation in a training fold are non-estimable and
+are omitted from that fold. Their omission and the fitted terms are recorded
+with the predictions.
+
 Cells/spots from the held-out patient never enter training, preprocessing fits,
 feature scaling, interaction selection, or calibration fitting.
 
@@ -29,6 +33,10 @@ feature scaling, interaction selection, or calibration fitting.
 This is a monotone re-expression of fitted probability. It is not physical free
 energy and does not assume thermodynamic equilibrium. Bootstrap uncertainty in
 `p_n` is propagated through the transform.
+
+Landscape predictions average equally across 100 deterministic empirical
+reference locations per patient. This preserves observed covariate profiles
+while preventing patients with more measured locations from dominating.
 
 ## 4. Spatial fixed point
 
@@ -71,4 +79,3 @@ experimental evidence.
 - Model performance and uncertainty are summarized at patient level.
 - External recurrence validation is opened only after the program file is
   locked and hashed.
-

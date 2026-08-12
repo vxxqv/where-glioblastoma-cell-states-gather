@@ -102,45 +102,164 @@ plot_spatial_score <- function(meta, score, title = NULL) {
     ggplot2::theme(legend.position = "bottom", strip.text = ggplot2::element_text(face = "bold"))
 }
 
-plot_landscape <- function(grid, x, y, value = "probability") {
+plot_landscape <- function(grid, x, y, value = "probability", title = NULL, subtitle = NULL, limits = NULL) {
   assert_columns(grid, c(x, y, value, "in_support"), "landscape plot data")
-  ggplot2::ggplot(dplyr::filter(grid, .data$in_support), ggplot2::aes(x = .data[[x]], y = .data[[y]], fill = .data[[value]])) +
-    ggplot2::geom_raster(interpolate = TRUE) +
-    ggplot2::geom_contour(ggplot2::aes(z = .data[[value]]), color = "white", alpha = 0.75, linewidth = 0.28) +
-    ggplot2::scale_fill_viridis_c(option = "magma", direction = -1) +
-    ggplot2::coord_equal() +
-    ggplot2::labs(fill = if (value == "probability") "MES probability" else "Effective potential") +
-    gbm_theme() +
-    ggplot2::theme(panel.grid = ggplot2::element_blank())
+  labels <- c(
+    hypoxia_score = "Hypoxia programme score (SD)",
+    glycolysis_score = "Glycolysis programme score (SD)",
+    mechano_score = "ECM and mechanotransduction score (SD)",
+    myeloid_score = "Myeloid programme score (SD)"
+  )
+  supported <- dplyr::filter(grid, .data$in_support)
+  if (!nrow(supported)) cli::cli_abort("Landscape has no empirically supported grid points.")
+  ggplot2::ggplot(supported, ggplot2::aes(x = .data[[x]], y = .data[[y]], fill = .data[[value]])) +
+    ggplot2::geom_tile(width = diff(range(grid[[x]])) / (dplyr::n_distinct(grid[[x]]) - 1), height = diff(range(grid[[y]])) / (dplyr::n_distinct(grid[[y]]) - 1)) +
+    ggplot2::geom_contour(
+      ggplot2::aes(x = .data[[x]], y = .data[[y]], z = .data[[value]]),
+      inherit.aes = FALSE,
+      color = "white",
+      alpha = 0.8,
+      linewidth = 0.33,
+      bins = 7
+    ) +
+    ggplot2::scale_fill_viridis_c(option = "magma", direction = -1, limits = limits, na.value = "white") +
+    ggplot2::coord_equal(expand = FALSE) +
+    ggplot2::labs(
+      title = title,
+      subtitle = subtitle,
+      x = labels[[x]] %||% x,
+      y = labels[[y]] %||% y,
+      fill = if (value == "probability") "Fitted MES\nprobability" else "Effective\npotential"
+    ) +
+    gbm_theme(base_size = 9.5) +
+    ggplot2::theme(
+      panel.grid = ggplot2::element_blank(),
+      plot.title = ggplot2::element_text(size = 11),
+      legend.key.height = grid::unit(0.7, "in")
+    )
 }
 
-plot_lopo_performance <- function(performance, metric = "log_loss") {
-  assert_columns(performance, c("model_id", "patient_id", metric), "LOPO performance")
-  ggplot2::ggplot(performance, ggplot2::aes(.data$model_id, .data[[metric]], group = .data$patient_id)) +
-    ggplot2::geom_line(color = "#777777", alpha = 0.24, linewidth = 0.35) +
-    ggplot2::geom_point(ggplot2::aes(color = .data$model_id), size = 1.65, alpha = 0.82, show.legend = FALSE) +
-    ggplot2::stat_summary(fun = stats::median, geom = "crossbar", width = 0.62, linewidth = 0.55, color = "#111111") +
-    ggplot2::scale_color_viridis_d(option = "turbo", end = 0.88) +
-    ggplot2::labs(x = "Predeclared model", y = gsub("_", " ", metric), subtitle = "Lines connect the same held-out patient") +
-    gbm_theme()
+plot_landscape_pair <- function(hypoxia_mechano, glycolysis_myeloid) {
+  require_namespaces("cowplot", "Install cowplot to assemble the landscape figure.")
+  limits <- range(c(
+    hypoxia_mechano$probability[hypoxia_mechano$in_support],
+    glycolysis_myeloid$probability[glycolysis_myeloid$in_support]
+  ))
+  a <- plot_landscape(
+    hypoxia_mechano,
+    "hypoxia_score",
+    "mechano_score",
+    title = "Hypoxia and tissue remodelling",
+    subtitle = sprintf("%.1f%% of the grid lies within empirical support", 100 * mean(hypoxia_mechano$in_support)),
+    limits = limits
+  )
+  b <- plot_landscape(
+    glycolysis_myeloid,
+    "glycolysis_score",
+    "myeloid_score",
+    title = "Glycolysis and myeloid context",
+    subtitle = sprintf("%.1f%% of the grid lies within empirical support", 100 * mean(glycolysis_myeloid$in_support)),
+    limits = limits
+  )
+  legend <- cowplot::get_legend(a + ggplot2::theme(legend.position = "right"))
+  panels <- cowplot::plot_grid(
+    a + ggplot2::theme(legend.position = "none"),
+    b + ggplot2::theme(legend.position = "none"),
+    legend,
+    nrow = 1,
+    rel_widths = c(1, 1, 0.13)
+  )
+  header <- cowplot::ggdraw() +
+    cowplot::draw_label("Where MES-like states gather in the fitted tissue landscape", x = 0, hjust = 0, fontface = "bold", size = 15) +
+    cowplot::draw_label("Patient-balanced predictions from the frozen M4 model | white space marks unsupported combinations", x = 0, y = 0.3, hjust = 0, color = "#4D4D4D", size = 10)
+  footer <- cowplot::ggdraw() +
+    cowplot::draw_label("Probabilities are predictive associations, not physical energy or causal treatment effects.", x = 0, hjust = 0, color = "#475569", size = 8.5)
+  cowplot::plot_grid(header, panels, footer, ncol = 1, rel_heights = c(0.14, 1, 0.07))
 }
 
-plot_counterfactual_phase <- function(results, axis_a = "hypoxia_score", axis_b = "mechano_score") {
-  surface <- results |>
-    dplyr::filter(.data$axis_a == axis_a, .data$axis_b == axis_b, .data$in_support) |>
-    dplyr::group_by(.data$shift_a, .data$shift_b) |>
-    dplyr::summarise(probability = mean(.data$probability, na.rm = TRUE), .groups = "drop")
-  if (!nrow(surface)) cli::cli_abort("No supported joint counterfactual grid is available.")
-  surface <- dplyr::mutate(surface, label_colour = dplyr::if_else(.data$probability >= 0.55, "white", "#111111"))
-  ggplot2::ggplot(surface, ggplot2::aes(.data$shift_a, .data$shift_b, fill = .data$probability)) +
-    ggplot2::geom_tile(color = "white", linewidth = 0.8) +
-    ggplot2::geom_text(ggplot2::aes(label = sprintf("%.2f", .data$probability), color = .data$label_colour), fontface = "bold", size = 3) +
+plot_lopo_performance <- function(performance) {
+  metrics <- c(log_loss = "Log loss | lower is better", auroc = "AUROC | higher is better", auprc = "AUPRC | higher is better")
+  assert_columns(performance, c("model_id", "patient_id", names(metrics)), "LOPO performance")
+  long <- performance |>
+    dplyr::mutate(model_id = factor(.data$model_id, levels = paste0("M", 0:4))) |>
+    tidyr::pivot_longer(dplyr::all_of(names(metrics)), names_to = "metric", values_to = "value") |>
+    dplyr::mutate(metric = factor(.data$metric, levels = names(metrics), labels = unname(metrics)))
+  medians <- long |>
+    dplyr::group_by(.data$model_id, .data$metric) |>
+    dplyr::summarise(value = stats::median(.data$value), .groups = "drop")
+  ggplot2::ggplot(long, ggplot2::aes(.data$model_id, .data$value, group = .data$patient_id)) +
+    ggplot2::geom_line(color = "#8B949E", alpha = 0.42, linewidth = 0.55) +
+    ggplot2::geom_point(ggplot2::aes(fill = .data$model_id), shape = 21, color = "white", stroke = 0.5, size = 2.7, alpha = 0.9, show.legend = FALSE) +
+    ggplot2::geom_point(data = medians, ggplot2::aes(group = NULL), shape = 23, fill = "#F7C948", color = "#111827", stroke = 0.65, size = 3.6) +
+    ggplot2::geom_text(data = medians, ggplot2::aes(label = sprintf("%.2f", .data$value), group = NULL), nudge_y = 0.055, fontface = "bold", size = 2.6, color = "#111827") +
+    ggplot2::facet_wrap(~metric, scales = "free_y", nrow = 1) +
+    ggplot2::scale_fill_manual(values = c(M0 = "#CBD5E1", M1 = "#93C5FD", M2 = "#60A5FA", M3 = "#2563EB", M4 = "#DC2626")) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.14))) +
+    ggplot2::labs(
+      title = "Neighbourhood context sharpens held-out patient predictions",
+      subtitle = "Five patients and 22,944 spatial locations | gold diamonds show patient medians",
+      x = "Predeclared model",
+      y = NULL,
+      caption = "Each grey line follows one held-out patient. M4 adds section-local neighbourhood information."
+    ) +
+    gbm_theme(base_size = 10) +
+    ggplot2::theme(
+      panel.grid.major.x = ggplot2::element_blank(),
+      strip.text = ggplot2::element_text(color = "#0F172A", size = 9.4),
+      plot.caption = ggplot2::element_text(hjust = 0, color = "#475569"),
+      axis.text.x = ggplot2::element_text(face = "bold")
+    )
+}
+
+plot_counterfactual_phase <- function(summary) {
+  assert_columns(summary, c("axis_a", "shift_a", "axis_b", "shift_b", "patient_id", "probability_change"), "counterfactual summary")
+  axes <- c("hypoxia_score", "mechano_score", "glycolysis_score", "myeloid_score")
+  labels <- c(
+    hypoxia_score = "Hypoxia",
+    mechano_score = "Tissue remodelling",
+    glycolysis_score = "Glycolysis",
+    myeloid_score = "Myeloid context"
+  )
+  singles <- summary |>
+    dplyr::filter(.data$axis_a %in% axes, .data$shift_a == -1, is.na(.data$axis_b)) |>
+    dplyr::group_by(.data$axis_a) |>
+    dplyr::summarise(change = stats::median(.data$probability_change), .groups = "drop") |>
+    dplyr::transmute(axis_x = .data$axis_a, axis_y = .data$axis_a, .data$change)
+  joints <- summary |>
+    dplyr::filter(.data$axis_a %in% axes, .data$axis_b %in% axes, .data$shift_a == -1, .data$shift_b == -1) |>
+    dplyr::group_by(.data$axis_a, .data$axis_b) |>
+    dplyr::summarise(change = stats::median(.data$probability_change), .groups = "drop")
+  matrix <- dplyr::bind_rows(
+    singles,
+    dplyr::transmute(joints, axis_x = .data$axis_a, axis_y = .data$axis_b, .data$change),
+    dplyr::transmute(joints, axis_x = .data$axis_b, axis_y = .data$axis_a, .data$change)
+  ) |>
+    dplyr::mutate(
+      axis_x = factor(labels[.data$axis_x], levels = unname(labels)),
+      axis_y = factor(labels[.data$axis_y], levels = rev(unname(labels))),
+      label = sprintf("%+.1f pp", 100 * .data$change),
+      label_colour = dplyr::if_else(abs(.data$change) >= 0.12, "white", "#111827")
+    )
+  limit <- max(abs(matrix$change))
+  ggplot2::ggplot(matrix, ggplot2::aes(.data$axis_x, .data$axis_y, fill = .data$change)) +
+    ggplot2::geom_tile(color = "white", linewidth = 2) +
+    ggplot2::geom_text(ggplot2::aes(label = .data$label, color = .data$label_colour), fontface = "bold", size = 4.2) +
     ggplot2::scale_color_identity() +
-    ggplot2::scale_fill_viridis_c(option = "magma", direction = -1, limits = c(0, 1)) +
-    ggplot2::scale_x_continuous(breaks = sort(unique(surface$shift_a))) +
-    ggplot2::scale_y_continuous(breaks = sort(unique(surface$shift_b))) +
+    ggplot2::scale_fill_gradient2(low = "#2563EB", mid = "#FFF7E6", high = "#D97706", midpoint = 0, limits = c(-limit, limit)) +
     ggplot2::coord_equal() +
-    ggplot2::labs(x = "Hypoxia proxy shift (SD)", y = "ECM/mechanotransduction proxy shift (SD)", fill = "MES probability", subtitle = "Model-based, non-causal re-equilibration") +
-    gbm_theme() +
-    ggplot2::theme(panel.grid = ggplot2::element_blank())
+    ggplot2::labs(
+      title = "Predicted MES shifts under one-SD niche reductions",
+      subtitle = "Diagonal cells show single-axis shifts | off-diagonal cells show paired shifts | median across five patients",
+      x = NULL,
+      y = NULL,
+      fill = "MES probability\nchange",
+      caption = "Percentage-point changes are model-based, restricted to empirical support, and are not causal treatment effects."
+    ) +
+    gbm_theme(base_size = 10.5) +
+    ggplot2::theme(
+      panel.grid = ggplot2::element_blank(),
+      axis.text.x = ggplot2::element_text(angle = 28, hjust = 1, face = "bold"),
+      axis.text.y = ggplot2::element_text(face = "bold"),
+      plot.caption = ggplot2::element_text(hjust = 0, color = "#475569")
+    )
 }

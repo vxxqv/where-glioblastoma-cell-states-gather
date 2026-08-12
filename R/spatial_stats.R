@@ -1,6 +1,6 @@
 morans_i <- function(x, W) {
   x <- as.numeric(x)
-  if (!all(dim(W) == c(length(x), length(x))) || any(!is.finite(x)) || any(!is.finite(W))) {
+  if (!all(dim(W) == c(length(x), length(x))) || any(!is.finite(x)) || any(!is.finite(methods::slot(W, "x")))) {
     cli::cli_abort("Invalid Moran input.")
   }
   z <- x - mean(x)
@@ -12,13 +12,42 @@ morans_i <- function(x, W) {
 bivariate_moran <- function(x, y, W) {
   x <- as.numeric(x)
   y <- as.numeric(y)
-  if (length(x) != length(y) || !all(dim(W) == c(length(x), length(x))) || any(!is.finite(W))) {
+  if (length(x) != length(y) || !all(dim(W) == c(length(x), length(x))) || any(!is.finite(methods::slot(W, "x")))) {
     cli::cli_abort("Invalid bivariate Moran input.")
   }
   xz <- as.numeric(scale(x))
   yz <- as.numeric(scale(y))
   if (any(!is.finite(c(xz, yz)))) return(NA_real_)
   as.numeric(crossprod(xz, W %*% yz)) / length(xz)
+}
+
+registered_spatial_statistics <- function(data, graph, axes, permutations = 1000L, seed = 19082019) {
+  assert_columns(data, c("sample_id", "mes_probability", axes), "spatial statistics data")
+  global <- purrr::map2_dfr(axes, seq_along(axes), function(axis, index) {
+    spatial_permutation_test(
+      data$mes_probability,
+      data[[axis]],
+      graph$adjacency,
+      data$sample_id,
+      permutations,
+      seed + index
+    ) |>
+      dplyr::mutate(axis = axis, .before = 1)
+  }) |>
+    dplyr::mutate(p_adjusted = stats::p.adjust(.data$p_two_sided, method = "BH"))
+  sections <- purrr::map_dfr(split(seq_len(nrow(data)), data$sample_id), function(index) {
+    W <- graph$adjacency[index, index, drop = FALSE]
+    purrr::map_dfr(axes, function(axis) {
+      tibble::tibble(
+        sample_id = data$sample_id[index[1]],
+        patient_id = data$patient_id[index[1]],
+        axis = axis,
+        locations = length(index),
+        observed = bivariate_moran(data$mes_probability[index], data[[axis]][index], W)
+      )
+    })
+  })
+  list(global = global, sections = sections)
 }
 
 permute_within_sections <- function(x, section, seed = NULL) {

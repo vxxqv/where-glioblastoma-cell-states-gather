@@ -11,10 +11,10 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.4.0)
 Imports:
-    arrow,
     BiocParallel,
     checkmate,
     cli,
+    cowplot,
     data.table,
     digest,
     dplyr,
@@ -28,7 +28,6 @@ Imports:
     readr,
     rlang,
     scales,
-    spdep,
     tibble,
     tidyr,
     UCell,

@@ -40,29 +40,53 @@ mask_grid_support <- function(grid, training, axes, k = 10L, distance_quantile =
 }
 
 empirical_support_mask <- function(training, query, columns, k = 10L, distance_quantile = 0.99) {
+  reference <- fit_empirical_support(training, columns, k, distance_quantile)
+  apply_empirical_support(reference, query)
+}
+
+fit_empirical_support <- function(training, columns, k = 10L, distance_quantile = 0.99) {
   assert_columns(training, columns, "training support")
-  assert_columns(query, columns, "counterfactual support")
-  train <- as.matrix(training[columns]); test <- as.matrix(query[columns])
-  if (nrow(train) <= k || any(!is.finite(train)) || any(!is.finite(test))) {
+  train <- as.matrix(training[columns])
+  if (nrow(train) <= k || any(!is.finite(train))) {
     cli::cli_abort("Insufficient finite data for empirical support check.")
   }
   reference_distance <- FNN::get.knn(train, k = k)$nn.dist[, k]
   cutoff <- stats::quantile(reference_distance, distance_quantile, names = FALSE)
-  FNN::get.knnx(train, test, k = 1L)$nn.dist[, 1L] <= cutoff
+  list(training = train, columns = columns, cutoff = cutoff)
 }
 
-marginal_landscape_predictions <- function(model, grid, reference, axes) {
-  assert_columns(reference, c("patient_id", axes), "landscape reference")
-  ref <- reference |>
+apply_empirical_support <- function(reference, query) {
+  assert_columns(query, reference$columns, "counterfactual support")
+  test <- as.matrix(query[reference$columns])
+  if (any(!is.finite(test))) cli::cli_abort("Counterfactual support contains non-finite values.")
+  FNN::get.knnx(reference$training, test, k = 1L)$nn.dist[, 1L] <= reference$cutoff
+}
+
+balanced_landscape_reference <- function(reference, per_patient = 100L) {
+  assert_columns(reference, c("patient_id", "feature_key"), "landscape reference")
+  if (length(per_patient) != 1L || !is.finite(per_patient) || per_patient < 1L) cli::cli_abort("per_patient must be at least 1.")
+  per_patient <- as.integer(per_patient)
+  reference |>
+    dplyr::arrange(.data$patient_id, .data$feature_key) |>
     dplyr::group_by(.data$patient_id) |>
-    dplyr::slice_head(n = 1L) |>
+    dplyr::slice(unique(pmax(1L, round(seq(1, dplyr::n(), length.out = min(per_patient, dplyr::n())))))) |>
     dplyr::ungroup()
-  purrr::pmap_dfr(grid, function(...) {
-    values <- list(...)
-    nd <- ref
-    for (a in axes) nd[[a]] <- values[[a]]
-    tibble::as_tibble(values) |>
-      dplyr::mutate(probability = mean(predict_state_model(model, nd)))
-  }) |>
-    dplyr::mutate(potential = effective_potential(.data$probability))
+}
+
+marginal_landscape_predictions <- function(model, grid, reference, axes, per_patient = 100L, chunk_size = 50L) {
+  assert_columns(reference, c("patient_id", axes), "landscape reference")
+  ref <- balanced_landscape_reference(reference, per_patient)
+  if (length(chunk_size) != 1L || !is.finite(chunk_size) || chunk_size < 1L) cli::cli_abort("chunk_size must be at least 1.")
+  chunk_size <- as.integer(chunk_size)
+  groups <- split(seq_len(nrow(grid)), ceiling(seq_len(nrow(grid)) / chunk_size))
+  probability <- numeric(nrow(grid))
+  for (idx in groups) {
+    selected <- grid[idx, , drop = FALSE]
+    nd <- ref[rep(seq_len(nrow(ref)), times = length(idx)), , drop = FALSE]
+    for (a in axes) nd[[a]] <- rep(selected[[a]], each = nrow(ref))
+    predictions <- predict_state_model(model, nd)
+    prediction_group <- rep(seq_along(idx), each = nrow(ref))
+    probability[idx] <- vapply(split(predictions, prediction_group), mean, numeric(1))
+  }
+  dplyr::mutate(grid, probability = probability, potential = effective_potential(.data$probability))
 }

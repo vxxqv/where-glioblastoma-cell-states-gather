@@ -38,23 +38,24 @@ The mathematical definitions and reporting limits are recorded in
 
 ## Current status
 
-The modelling code, fixed-point calculations, configuration files, and software
-tests are present. The processed GSE237183 archive has been verified locally,
-and its 13 IDH-wild-type glioblastoma sections pass the sparse source audit. Raw
-research data remain excluded from GitHub. The six Neftel malignant-state
-modules have been imported from the official Table S2 workbook and pass the
-frozen coverage threshold in the Greenwald feature space. UCell scoring has
-completed locally for all 25,488 spots across the 13 Greenwald sections. The
-approved section-level QC rules retain 23,991 spots, or 94.13%. All spots remain
-in the local score files with explicit QC flags. Six overlap-controlled niche
-axes have also been scored, with at least 98.3% gene coverage in every section.
-The score files and raw matrices remain excluded from GitHub. No biological
-result should be inferred before patient-level validation.
+The Greenwald cohort is processed and validated locally. It contains 13
+IDH-wild-type glioblastoma sections from five patients. The approved QC rules
+retain 23,991 of 25,488 spots, and 22,944 of those spots match the authors'
+CNA-derived malignancy scores. The six Neftel malignant-state modules and six
+overlap-controlled niche axes pass their coverage and checksum checks.
 
-The next practical task is to assemble the canonical feature table described in
-`docs/canonical_feature_contract.md`, then begin the frozen patient-held-out
-analysis. The analysis stops if patient identifiers, coordinates, signatures,
-or required files are missing.
+The frozen leave-one-patient-out analysis has completed for models M0 through
+M4. All 25 fits passed the convergence and Hessian checks. M4 improved log loss,
+Brier score, AUROC, and AUPRC relative to M1 in every held-out patient. The
+state landscapes use equal empirical representation from each patient, and all
+33 unique counterfactual scenarios passed the numerical convergence and local
+stability requirements. These Greenwald results remain a single-cohort stage.
+The discovery and independent replication cohorts are still required before the
+paper can make a multi-cohort claim.
+
+Raw data, processed matrices, fitted objects, and generated results remain
+excluded from GitHub. The repository contains the code and frozen analysis
+rules needed to reproduce them from the declared sources.
 
 ## Running the project
 

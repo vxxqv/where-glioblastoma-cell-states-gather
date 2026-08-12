@@ -3,7 +3,7 @@
 Validation date: 12 August 2026
 
 - Repository structure and 43 required paths: passed.
-- R delimiter and static structure scan across 33 files: passed.
+- R delimiter and static structure scan across 34 files: passed.
 - Dependency-free Python numerical reference: 5/5 tests passed.
 - Code comment scan: passed; no comment lines or docstrings remain.
 - Em dash scan: passed; no em dashes remain in the repository.
@@ -32,11 +32,28 @@ Validation date: 12 August 2026
 - Sequential niche scoring: passed for 13 sections and 25,488 spots, with six
   finite UCell scores per spot, minimum signature coverage of 98.3%, and matching
   SHA256 checksums.
-- Biological interpretation: not generated.
-- Native R test suite: passed under R 4.6.1.
+- Canonical feature assembly: passed for 22,944 QC-passing spots with matched
+  author CNA malignancy scores across 13 sections and 5 patients. No CNA values
+  were imputed.
+- Section-local graph construction: passed with no edges connecting different
+  tissue sections or patients.
+- Frozen leave-one-patient-out modelling: passed for all 25 patient-by-model
+  fits. Convergence and positive-definite Hessian checks passed throughout.
+- M4 versus M1 patient-level comparison: all five patients improved for log
+  loss, Brier score, AUROC, and AUPRC. The median improvements were 0.350,
+  0.103, 0.270, and 0.183, respectively.
+- Registered spatial statistics: passed for six niche axes using 1,000
+  permutations restricted within tissue section and Benjamini-Hochberg
+  adjustment.
+- Patient-balanced state landscapes: passed using 100 deterministic empirical
+  reference locations from each patient and explicit empirical-support masks.
+- Counterfactual calculations: passed for 33 unique scenarios. Every scenario
+  converged, remained locally stable, and met the residual tolerance.
+- Native R test suite: 78/78 checks passed under R 4.6.1 with no warnings or
+  skips.
 - Local source audit: passed without downloading data.
-- Quarto 1.10.18: installed on the analysis workstation; manuscript rendering
-  is deferred until biological results exist.
+- Quarto 1.10.18: installed on the analysis workstation.
 
-Canonical feature assembly, predictive modelling, manuscript rendering, and
-DOI-backed release remain pending.
+The Greenwald single-cohort stage is complete. The discovery cohort,
+independent replication cohort, manuscript rendering, and DOI-backed release
+remain pending.
