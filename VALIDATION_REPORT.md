@@ -18,11 +18,15 @@ Validation date: 12 August 2026
   six malignant-state modules, with no duplicate pairs.
 - Greenwald signature coverage: passed, ranging from 94.0% to 98.0% across the
   six modules.
-- Biological results: not generated.
+- Sequential UCell scoring: passed under UCell 2.16.0 for all 25,488 spots in
+  13 sections, with no missing scores or duplicated feature keys.
+- State-score output integrity: passed for 13 compressed files; probability
+  rows sum to one and all recorded SHA256 checksums match.
+- Biological interpretation: not generated.
 - Native R test suite: passed under R 4.6.1.
 - Local source audit: passed without downloading data.
 - Quarto 1.10.18: installed on the analysis workstation; manuscript rendering
   is deferred until biological results exist.
 
-The remaining scientific dependencies, malignant-state scoring, full data
-processing, manuscript rendering, and DOI-backed release remain pending.
+QC review, niche scoring, canonical feature assembly, predictive modelling,
+manuscript rendering, and DOI-backed release remain pending.

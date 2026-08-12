@@ -48,3 +48,12 @@ testthat::test_that("Greenwald adapter preserves sparse counts and converts coor
   testthat::expect_equal(object$metadata$percent_mt, c(200 / 3, 0))
   testthat::expect_identical(object$metadata$feature_id, c("b1", "b2"))
 })
+
+testthat::test_that("Greenwald duplicate gene symbols are collapsed by sparse summation", {
+  counts <- Matrix::Matrix(c(1, 3, 5, 2, 4, 6), nrow = 3, sparse = TRUE, dimnames = list(c("g1", "g2", "g3"), c("b1", "b2")))
+  genes <- tibble::tibble(gene_id = c("g1", "g2", "g3"), gene_symbol = c("A", "A", "B"), feature_type = "Gene Expression")
+  collapsed <- collapse_greenwald_gene_symbols(counts, genes)
+  testthat::expect_s4_class(collapsed, "CsparseMatrix")
+  testthat::expect_identical(rownames(collapsed), c("A", "B"))
+  testthat::expect_equal(as.matrix(collapsed), matrix(c(4, 5, 6, 6), nrow = 2, dimnames = list(c("A", "B"), c("b1", "b2"))))
+})

@@ -12,6 +12,7 @@ Encoding: UTF-8
 Depends: R (>= 4.4.0)
 Imports:
     arrow,
+    BiocParallel,
     checkmate,
     cli,
     data.table,
@@ -30,11 +31,11 @@ Imports:
     spdep,
     tibble,
     tidyr,
+    UCell,
     withr,
     yaml
 Suggests:
     AUCell,
-    BiocParallel,
     ComplexHeatmap,
     curl,
     DropletUtils,
@@ -47,7 +48,6 @@ Suggests:
     SummarizedExperiment,
     targets,
     testthat (>= 3.2.0),
-    UCell,
     yardstick,
     zellkonverter
 Config/testthat/edition: 3
