@@ -145,7 +145,8 @@ bootstrap_lopo_comparison <- function(performance, comparator = "M1", candidate 
     comparator_values <- wide[[paste0(metric, "__", comparator)]]
     candidate_values <- wide[[paste0(metric, "__", candidate)]]
     improvement <- if (metric %in% c("log_loss", "brier")) comparator_values - candidate_values else candidate_values - comparator_values
-    tibble::tibble(patient_id = wide$patient_id, metric = metric, improvement = improvement)
+    tibble::tibble(patient_id = wide$patient_id, metric = metric, improvement = improvement) |>
+      dplyr::filter(is.finite(.data$improvement))
   })
   withr::with_seed(seed, changes |>
     dplyr::group_by(.data$metric) |>

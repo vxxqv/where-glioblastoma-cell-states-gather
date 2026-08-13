@@ -1,9 +1,7 @@
 # Validation report
 
-Validation date: 12 August 2026
-
 - Repository structure and 43 required paths: passed.
-- R delimiter and static structure scan across 34 files: passed.
+- R parsing across 67 files: passed.
 - Dependency-free Python numerical reference: 5/5 tests passed.
 - Code comment scan: passed; no comment lines or docstrings remain.
 - Em dash scan: passed; no em dashes remain in the repository.
@@ -11,9 +9,16 @@ Validation date: 12 August 2026
 - Project title and public author metadata: consistent.
 - JSON release metadata: parsed successfully.
 - Git whitespace check: passed.
-- Source manifest: passed with one verified source and nine pending sources.
-- GSE237183 source audit: passed for 13 IDH-wild-type sections from 5 patients,
-  containing 25,488 spots and 78,180,393 nonzero expression values.
+- Sonpatki source processing: passed for 28 IDH-wild-type glioblastoma sections
+  from 13 patients.
+- Sonpatki QC: passed for 97,265 of 100,488 input locations.
+- Sonpatki canonical feature assembly: passed with aligned state, niche,
+  malignancy, and coordinate fields.
+- Sonpatki leave-one-patient-out modelling: passed for models M0 through M4.
+- Sonpatki M4 versus M1 comparison: log loss and Brier score improved in 13 of
+  13 patients; AUROC and AUPRC improved in 11 of 12 evaluable patients.
+- GSE237183 source audit: passed for 13 IDH-wild-type sections from five
+  patients, containing 25,488 spots and 78,180,393 nonzero expression values.
 - Official Neftel Table S2 import: passed for 289 module and gene pairs across
   six malignant-state modules, with no duplicate pairs.
 - Greenwald signature coverage: passed, ranging from 94.0% to 98.0% across the
@@ -49,11 +54,27 @@ Validation date: 12 August 2026
   reference locations from each patient and explicit empirical-support masks.
 - Counterfactual calculations: passed for 33 unique scenarios. Every scenario
   converged, remained locally stable, and met the residual tolerance.
-- Native R test suite: 78/78 checks passed under R 4.6.1 with no warnings or
-  skips.
+- Ren external transfer: passed for 6,158 quality-controlled locations from
+  three sections and three patients.
+- Ren M4 versus M1 comparison: log loss and Brier score improved in all three
+  patients; AUROC and AUPRC improved in both evaluable patients.
+- Cross-cohort spatial tests: 17 of 18 programme associations were supported
+  after 1,000 section-preserving permutations and Benjamini-Hochberg adjustment.
+- Robustness analysis: all 78 patient-held-out programme-ablation fits and the
+  final models using 4, 8, or 12 neighbours converged. The directions of both
+  neighbourhood coefficients were consistent.
+- Final model: passed convergence and positive-Hessian checks on 97,265
+  Sonpatki locations.
+- Final state landscapes: 76.3% and 72.0% of their respective grids remained
+  inside empirical support.
+- Counterfactual support: 94.6% across the 33 registered scenarios, with a
+  maximum residual below 0.000001.
+- Native R test suite: passed under R 4.6.1 with no failures.
 - Local source audit: passed without downloading data.
 - Quarto 1.10.18: installed on the analysis workstation.
+- Final output assembly: passed for five main figures, four supplementary
+  figures, five main tables, and five supplementary tables.
+- TIFF validation: all nine figures are 500 dpi.
 
-The Greenwald single-cohort stage is complete. The discovery cohort,
-independent replication cohort, manuscript rendering, and DOI-backed release
-remain pending.
+The three-cohort computational analysis is complete. Manuscript preparation and
+the DOI-backed software release remain.
