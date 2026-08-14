@@ -149,9 +149,7 @@ Raw data, processed matrices, fitted models, and generated results are excluded
 from Git by default. The empty output folders are retained with `.gitkeep`
 files so the intended structure remains visible.
 
-## Journal and authorship
-
-The planned journal is the *Journal of Theoretical Biology*.
+## Authorship
 
 Vivaan Patni
 
