@@ -76,6 +76,8 @@ experimental evidence.
   raw compositions are not entered blindly.
 - All graphs are section-local and boundary-aware when masks exist.
 - Spatial permutations remain within section.
+- Spatial support uses the raw absolute-magnitude permutation criterion recorded
+  as `p_raw_absolute`; it is not centred on the permutation mean.
 - Model performance and uncertainty are summarized at patient level.
 - External recurrence validation is opened only after the program file is
   locked and hashed.

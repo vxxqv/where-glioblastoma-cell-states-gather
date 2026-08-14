@@ -72,7 +72,7 @@ plot_qc_distributions <- function(meta, thresholds) {
     ggplot2::scale_shape_manual(values = c("Lower proposal" = 24, "Upper proposal" = 25)) +
     ggplot2::labs(
       title = "Greenwald section-level QC distributions",
-      subtitle = "Filtered Visium spots across 13 sections and five patients (n = 25,488)",
+      subtitle = "Input Visium spots across 13 sections and five patients (n = 25,488)",
       x = NULL,
       y = NULL,
       shape = NULL,
@@ -170,8 +170,8 @@ plot_landscape_pair <- function(hypoxia_mechano, glycolysis_myeloid) {
     rel_widths = c(1, 1, 0.13)
   )
   header <- cowplot::ggdraw() +
-    cowplot::draw_label("Where MES-like states gather in the fitted tissue landscape", x = 0, hjust = 0, fontface = "bold", size = 15) +
-    cowplot::draw_label("Patient-balanced predictions from the frozen M4 model | white space marks unsupported combinations", x = 0, y = 0.3, hjust = 0, color = "#4D4D4D", size = 10)
+    cowplot::draw_label("Where MES-like states gather in the fitted tissue landscape", x = 0, y = 0.78, hjust = 0, fontface = "bold", size = 15) +
+    cowplot::draw_label("Patient-balanced predictions from the frozen M4 model | white space marks unsupported combinations", x = 0, y = 0.18, hjust = 0, color = "#4D4D4D", size = 10)
   footer <- cowplot::ggdraw() +
     cowplot::draw_label("Probabilities are predictive associations, not physical energy or causal treatment effects.", x = 0, hjust = 0, color = "#475569", size = 8.5)
   cowplot::plot_grid(header, panels, footer, ncol = 1, rel_heights = c(0.14, 1, 0.07))

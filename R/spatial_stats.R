@@ -34,7 +34,7 @@ registered_spatial_statistics <- function(data, graph, axes, permutations = 1000
     ) |>
       dplyr::mutate(axis = axis, .before = 1)
   }) |>
-    dplyr::mutate(p_adjusted = stats::p.adjust(.data$p_two_sided, method = "BH"))
+    dplyr::mutate(p_adjusted = stats::p.adjust(.data$p_raw_absolute, method = "BH"))
   sections <- purrr::map_dfr(split(seq_len(nrow(data)), data$sample_id), function(index) {
     W <- graph$adjacency[index, index, drop = FALSE]
     purrr::map_dfr(axes, function(axis) {
@@ -85,7 +85,7 @@ spatial_permutation_test <- function(x, y, W, section, permutations = 1000L, see
   null_mean <- if (length(finite_null)) mean(finite_null) else NA_real_
   null_sd <- if (length(finite_null) > 1L) stats::sd(finite_null) else NA_real_
   z <- if (is.finite(null_sd) && null_sd > 0) (observed - null_mean) / null_sd else NA_real_
-  p_two_sided <- if (is.finite(observed)) {
+  p_raw_absolute <- if (is.finite(observed)) {
     (1 + sum(abs(finite_null) >= abs(observed))) / (length(finite_null) + 1)
   } else {
     NA_real_
@@ -95,7 +95,7 @@ spatial_permutation_test <- function(x, y, W, section, permutations = 1000L, see
     null_mean = null_mean,
     null_sd = null_sd,
     z = z,
-    p_two_sided = p_two_sided,
+    p_raw_absolute = p_raw_absolute,
     permutations = permutations
   )
 }

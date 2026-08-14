@@ -33,7 +33,7 @@ spatial <- purrr::imap_dfr(spatial_files, function(path, cohort) {
     excess_association = .data$observed - .data$null_mean,
     significant = .data$p_adjusted < 0.05
   ) |>
-  dplyr::select(cohort, programme, axis, observed, null_mean, null_sd, excess_association, z, p_two_sided, p_adjusted, permutations, significant)
+  dplyr::select(cohort, programme, axis, observed, null_mean, null_sd, excess_association, z, p_raw_absolute, p_adjusted, permutations, significant)
 readr::write_tsv(spatial, "tables/main/Table02_spatial_programme_associations.tsv")
 comparison_files <- c(
   Sonpatki = "tables/main/sonpatki_model_comparison.tsv",
