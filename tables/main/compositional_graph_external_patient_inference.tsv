@@ -1,0 +1,4 @@
+comparison	metric	positive_favours_inductive_simplex	mean_difference	ci_low	ci_high	patients_improved	patients_total	sign_test_p
+inductive_simplex_minus_local	soft_cross_entropy	True	0.05116837891677224	0.022869448302720474	0.093938714146387	8	8	0.00390625
+inductive_simplex_minus_local	multiclass_brier	True	0.007119558868706376	-0.0020927152765182234	0.018927023716744658	6	8	0.14453125
+inductive_simplex_minus_local	jensen_shannon	True	0.0052639067210301736	0.0022335337387205437	0.009445125860301256	7	8	0.03515625

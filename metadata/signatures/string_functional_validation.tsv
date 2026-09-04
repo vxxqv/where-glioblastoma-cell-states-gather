@@ -1,0 +1,7 @@
+programme	input_subset	source_category	source_term	description	genes_in_term	genes_in_background	p_value	fdr	source
+invasive_neuronal	SNAP25;SYT1;SYN1;SYP;VAMP2;STX1A;DLG4;GRIN1;CAMK2A;SLC17A7	COMPARTMENTS	GOCC:0008021	Synaptic vesicle	9	83	7.01e-21	1.61e-17	STRING enrichment API
+invasive_neuronal	SNAP25;SYT1;SYN1;SYP;VAMP2;STX1A;DLG4;GRIN1;CAMK2A;SLC17A7	COMPARTMENTS	GOCC:0045202	Synapse	10	493	1.07e-16	4.94e-14	STRING enrichment API
+invasive_neuronal	SNAP25;SYT1;SYN1;SYP;VAMP2;STX1A;DLG4;GRIN1;CAMK2A;SLC17A7	COMPARTMENTS	GOCC:0043005	Neuron projection	10	579	5.27e-16	2.02e-13	STRING enrichment API
+mechano_ecm	CTGF;CYR61;ITGB1;PTK2;YAP1;WWTR1	Process	GO:0048514	Blood vessel morphogenesis	5	419	2.66e-08	2.00e-04	STRING enrichment API
+mechano_ecm	CTGF;CYR61;ITGB1;PTK2;YAP1;WWTR1	Process	GO:0001894	Tissue homeostasis	4	238	3.27e-07	7.00e-04	STRING enrichment API
+mechano_ecm	CTGF;CYR61;ITGB1;PTK2;YAP1;WWTR1	Process	GO:0001525	Angiogenesis	4	325	1.11e-06	1.30e-03	STRING enrichment API

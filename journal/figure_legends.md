@@ -10,7 +10,7 @@ Spatial programme associations recur across independent glioblastoma cohorts. Fi
 
 ## Figure 3
 
-Neighbourhood context improves prediction in held-out and external patients. Patient-level improvements compare the full spatial M4 model with the hypoxia-only M1 model. For log loss and Brier score, positive values indicate lower error under M4. For AUROC and AUPRC, positive values indicate greater discrimination under M4. Circles represent patients and diamonds represent cohort medians. Sonpatki and Greenwald estimates come from leave-one-patient-out validation. Ren estimates evaluate direct transfer of the frozen Sonpatki models. AUROC and AUPRC are omitted for patients whose reference labels contain only one outcome class.
+Patient-held-out compositional graph diffusion improves prediction of continuous glioblastoma cell-state mixtures. Panel A shows the inductive workflow, in which a patient-balanced centred log-ratio ridge model produces local NPC, OPC, AC, and MES probabilities before a simplex-preserving graph update shares probability mass only within each tissue section. Panel B compares held-out soft cross-entropy before and after diffusion for all 13 Sonpatki patients. Panel C shows the same comparison after frozen transfer to all eight patients in the Greenwald and Ren cohorts. Lines join estimates for the same patient. Panel D compares the observed discovery gain with 199 section-preserving coordinate permutations. Lower cross-entropy is better. Diffusion improved cross-entropy in every discovery and external patient, and the geometry-null empirical P value was 0.005. The recursive method did not significantly outperform a nested tuned one-step smoother in discovery data, so the result supports spatial information sharing rather than universal superiority of recurrence.
 
 ## Figure 4
 
@@ -33,6 +33,8 @@ Quality-control distributions in the Greenwald replication cohort. Section-level
 ## Figure S3
 
 Quality-control distributions in the Ren external transfer cohort. Violin plots show detected genes, total expression, and mitochondrial percentage for each of the three tissue sections. Triangles mark the section-specific lower and upper limits used for robust filtering. Filtering retained 6,158 of 6,426 spatial locations across three patients.
+
+Spatial organization and prediction gain in external patients. Panel A relates section-centered binary MES-domain organization on the eight-neighbor graph to the reduction in patient-level log loss from inductive graph diffusion. Seven patients with variable binary MES labels were evaluable. The line is a Theil-Sen visual guide. Panel B shows Spearman correlations across 4, 8, and 12-neighbor graphs and for log-loss and Brier-score gains. All six robustness tests had Benjamini-Hochberg adjusted q values of 0.0366 or less. This analysis is exploratory.
 
 ## Figure S4
 

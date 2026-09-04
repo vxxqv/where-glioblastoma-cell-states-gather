@@ -1,8 +1,8 @@
 {
-  "title": "Modelling Where Glioblastoma Cell States Gather Across Patients",
+  "title": "Modelling Where Glioblastoma Cell States Gather Across Patients Using Spatial Transcriptomic Data",
   "upload_type": "software",
-  "description": "Code for testing whether local tissue environments help predict where glioblastoma malignant cell states appear across patients.",
-  "version": "1.0",
+  "description": "Code and compact results for patient-held-out prediction of MES-like glioblastoma states across three spatial transcriptomic cohorts.",
+  "version": "2.0",
   "creators": [
     {
       "name": "Patni, Vivaan",
@@ -14,7 +14,9 @@
     "glioblastoma",
     "spatial transcriptomics",
     "cell-state plasticity",
-    "spatial modeling"
+    "spatial modeling",
+    "graph diffusion",
+    "nested validation"
   ],
   "access_right": "open"
 }

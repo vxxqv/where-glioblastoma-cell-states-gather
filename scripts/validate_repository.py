@@ -6,10 +6,10 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLE = "Modelling Where Glioblastoma Cell States Gather Across Patients"
+TITLE = "Modelling Where Glioblastoma Cell States Gather Across Patients Using Spatial Transcriptomic Data"
 AUTHOR = "Vivaan Patni"
 AFFILIATION = "Independent Researcher, Dubai, United Arab Emirates"
-EMAIL = "vivaanpatni2010@gmail.com"
+EMAIL = "contact.vpatni@gmail.com"
 REQUIRED = [
     "README.md", "LICENSE", "CITATION.cff", "DESCRIPTION", ".gitattributes", "_targets.R",
     "config/project.yml", "config/signatures.yml", "config/model.yml",
@@ -20,6 +20,21 @@ REQUIRED = [
     "R/niche_scoring.R", "R/deconvolution.R", "R/spatial_graph.R",
     "R/spatial_stats.R", "R/models.R", "R/landscape.R",
     "R/counterfactual.R", "R/validation.R", "R/plotting.R", "R/utilities.R",
+]
+REQUIRED += [
+    "python/inductive_graph_diffusion.py", "python/spatial_gain.py",
+    "python/compositional_graph_diffusion.py",
+    "scripts/17_inductive_graph_diffusion.py", "scripts/21_spatial_gain_mechanism.py",
+    "scripts/23_compositional_graph_diffusion.py", "scripts/24_compositional_benchmarks.py",
+    "scripts/25_make_compositional_figure.py", "workflow/compositional_graph_diffusion.cwl",
+    "docs/compositional_graph_diffusion.md", "docs/method_novelty_audit.md",
+    "tables/main/compositional_graph_performance.tsv",
+    "tables/main/compositional_graph_external_transfer.tsv",
+    "tables/main/compositional_graph_baseline_comparison.tsv",
+    "tables/main/compositional_graph_patient_inference.tsv",
+    "tables/main/compositional_graph_external_patient_inference.tsv",
+    "figures/main/figure_compositional_graph_diffusion.png",
+    "tests_py/test_compositional_graph_diffusion.py",
 ]
 REQUIRED += [f"scripts/{number:02d}_{name}.R" for number, name in enumerate([
     "check_sources", "download_public_data", "build_metadata",
