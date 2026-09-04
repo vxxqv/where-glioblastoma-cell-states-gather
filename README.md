@@ -1,6 +1,9 @@
 # Modelling Where Glioblastoma Cell States Gather Across Patients Using Spatial Transcriptomic Data
 
-Glioblastoma contains distinct cellular neighborhoods. This project asks whether local transcriptional programmes and tissue geometry can predict the mixture of malignant cell states at each location in a patient who was not used to train the model.
+Glioblastoma is not one uniform mass of cells. Different parts of the same
+tumour can favour different malignant cell states, and those patterns may vary
+again from one patient to the next. This project asks whether the local tissue
+environment and tissue geometry can predict where those states appear in a new patient.
 
 The analysis covers 126,367 spatial locations from 44 tissue sections and 21 patients in three public cohorts. Sonpatki is the discovery cohort. Greenwald and Ren provide external tests.
 
@@ -47,4 +50,5 @@ Vivaan Patni, Independent Researcher, Dubai, United Arab Emirates
 
 contact.vpatni@gmail.com
 
-Released under the MIT License.
+The code is released under the MIT License. Dataset rights remain with the
+original providers.
