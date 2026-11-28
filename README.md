@@ -27,7 +27,7 @@ Inspect the [four-state performance table](tables/main/compositional_graph_perfo
 
 ## Setup
 
-The Python scripts below use NumPy and pandas. Install both with `python -m pip install numpy pandas`. Cohort preparation uses R 4.4 or later, as specified in [DESCRIPTION](DESCRIPTION). The repository includes an [R environment setup script](scripts/bootstrap_renv.R) for a separate checkout where you want to rerun the R stages.
+Install NumPy and pandas for the analysis and Pillow for the two figure scripts. Run `python -m pip install numpy pandas pillow`. Cohort preparation uses R 4.4 or later, as specified in [DESCRIPTION](DESCRIPTION). The repository includes an [R environment setup script](scripts/bootstrap_renv.R) for a separate checkout where you want to rerun the R stages.
 
 ## Reproduce the analysis
 
