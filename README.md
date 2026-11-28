@@ -1,5 +1,9 @@
 # Modelling Where Glioblastoma Cell States Gather Across Patients Using Spatial Transcriptomic Data
 
+[![Repository checks](https://github.com/vxxqv/where-glioblastoma-cell-states-gather/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/where-glioblastoma-cell-states-gather/actions/workflows/ci.yml)
+
+[Verification and examples](docs/verification.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
 [Versioned spatial analysis release](https://github.com/vxxqv/where-glioblastoma-cell-states-gather/releases/tag/v1-1)
 
 Glioblastoma is not one uniform mass of cells. Different parts of the same
