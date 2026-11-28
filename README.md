@@ -21,6 +21,14 @@ An exploratory external analysis found that patients with more spatially organiz
 
 These are predictive associations from cross-sectional tissue. They do not show cell movement, causality, or treatment response.
 
+## Start with the published outputs
+
+Inspect the [four-state performance table](tables/main/compositional_graph_performance.tsv) for the main metrics and the [external transfer table](tables/main/compositional_graph_external_transfer.tsv) for the held-out cohorts. The [figure reproduction guide](docs/how_to_reproduce_figures.md) connects outputs to the scripts that generated them.
+
+## Setup
+
+The Python scripts below use NumPy and pandas. Install both with `python -m pip install numpy pandas`. Cohort preparation uses R 4.4 or later, as specified in [DESCRIPTION](DESCRIPTION). The repository includes an [R environment setup script](scripts/bootstrap_renv.R) for a separate checkout where you want to rerun the R stages.
+
 ## Reproduce the analysis
 
 The numbered R scripts prepare and score the public cohorts. The main Python analysis uses NumPy and pandas.
